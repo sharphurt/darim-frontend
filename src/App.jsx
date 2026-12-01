@@ -84,6 +84,9 @@ export default function App() {
       return false
     }
   })
+  const finishClosingDialog = useCallback(() => {
+    setDialog(current => current?.closing ? null : current)
+  }, [])
   const [dialogError, setDialogError] = useState('')
   const [inviteToken, setInviteToken] = useState(pendingInvite)
   const loadedGifts = data?.gifts ?? emptyGifts
@@ -218,9 +221,9 @@ export default function App() {
 
   function closeDialog() {
     setDialogError('')
-    setDialog(current => current?.previous ?? null)
+    setDialog(current => current?.kind === 'create' ? { ...current, closing: true } : current?.previous ?? null)
   }
-  useMiniApp(Boolean(dialog) && !pending, closeDialog, dialog?.kind !== 'create')
+  useMiniApp(Boolean(dialog) && !pending, closeDialog)
 
   async function submit(form) {
     setDialogError('')
@@ -228,6 +231,11 @@ export default function App() {
     if (result) {
       if (dialog.kind === 'card-artwork') {
         setDialog({ ...dialog, uploaded: (dialog.uploaded ?? 0) + 1, artworkStatus: 'Изображение добавлено.' })
+        return
+      }
+      if (dialog.kind === 'create') {
+        navigate('mine')
+        closeDialog()
         return
       }
       if (dialog.kind === 'create-company' || dialog.kind === 'join-company') navigate('board')
@@ -359,8 +367,7 @@ export default function App() {
         onLogout={logout}
         managedCompanies={managedCompanies}
         onCompanyAction={(kind, item) => openDialog(kind, undefined, { managedCompany: item })}
-        error={dialogError ? actionError : ''} onClose={closeDialog} onSubmit={submit}
-        onPublished={() => { navigate('mine'); board.refresh(); setDialog(null) }}
+        error={dialogError ? actionError : ''} onClose={closeDialog} onClosed={finishClosingDialog} onSubmit={submit}
         onGiftAction={openDialog} onCardAction={handleGiftAction} canSplit={(company?.members.length ?? 0) >= 3} />)}
     </>
   )
