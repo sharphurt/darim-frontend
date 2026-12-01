@@ -22,6 +22,8 @@
   gap: 24px;
 }
 
+.gift-drafts-dialog__layout > [hidden] { display: none; }
+
 .gift-drafts-dialog__layout > form:not([hidden]) {
   display: flex;
   flex-direction: column;
