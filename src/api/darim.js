@@ -48,17 +48,6 @@ export function createDarimApi() {
       return http.get(`/api/gifts?${new URLSearchParams({ companyId, includeMine: 'false' })}`, signal)
     },
     act: (id, action) => http.write(`/api/gifts/${id}/actions`, 'POST', action),
-    drafts: signal => http.get('/api/gift-drafts', signal),
-    draft: (id, signal) => http.get(`/api/gift-drafts/${id}`, signal),
-    async saveDraft(id, version, fields, mutationId, photo, removePhoto) {
-      const body = version == null ? { id, fields } : { version, fields, mutationId }
-      if (photo) body.photo = await encodePhoto(photo)
-      if (removePhoto) body.removePhoto = true
-      return version == null ? http.write('/api/gift-drafts', 'POST', body)
-        : http.write(`/api/gift-drafts/${id}`, 'PUT', body)
-    },
-    deleteDraft: (id, version) => http.write(`/api/gift-drafts/${id}?version=${version}`, 'DELETE'),
-    publishDraft: (id, version) => http.write(`/api/gift-drafts/${id}/publish`, 'POST', { version }),
     async saveGift(id, gift, photo) {
       const body = photo ? { ...gift, photo: await encodePhoto(photo) } : gift
       return id ? http.write(`/api/gifts/${id}`, 'PUT', body) : http.write('/api/gifts', 'POST', body)

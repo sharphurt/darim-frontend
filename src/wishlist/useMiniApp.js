@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { miniApp } from '../api/miniSession.js'
 
-export function useMiniApp(canGoBack, onBack, manageBack = true) {
+export function useMiniApp(canGoBack, onBack) {
   useEffect(() => {
     const app = miniApp()
     if (!app?.initData) return
@@ -21,12 +21,11 @@ export function useMiniApp(canGoBack, onBack, manageBack = true) {
     }
   }, [])
   useEffect(() => {
-    if (!manageBack) return
     const back = miniApp()?.BackButton
     if (!back) return
     if (canGoBack) back.show()
     else back.hide()
     back.onClick(onBack)
     return () => { back.offClick(onBack); back.hide() }
-  }, [canGoBack, onBack, manageBack])
+  }, [canGoBack, onBack])
 }
