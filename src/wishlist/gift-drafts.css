@@ -123,7 +123,21 @@
     linear-gradient(#8996a6, #8996a6) center 12px / 8px 1px no-repeat;
 }
 .gift-drafts-list__details { display: grid; gap: 4px; }
-.gift-drafts-list__row time { color: #4d5a67; font-size: 14px; }
+.gift-drafts-list__details strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.gift-drafts-list__row time {
+  overflow: hidden;
+  color: #4d5a67;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .gift-drafts-list .gift-drafts-list__menu { min-width: 44px; padding-inline: 8px; background: transparent; }
 .gift-drafts-list__delete { grid-column: 1 / -1; margin: 0 8px 8px; }
 .gift-drafts-list__confirm { display: flex; flex-wrap: wrap; gap: 8px; }
