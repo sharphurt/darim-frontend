@@ -3,9 +3,10 @@ import { DialogClose } from './DialogClose.jsx'
 import { GiftEditorFields } from './GiftEditorFields.jsx'
 import { readDraftFields } from './draftFields.js'
 import { useMiniApp } from './useMiniApp.js'
+import { usePrivateImage } from '../api/usePrivateImage.js'
 import './gift-drafts.css'
 
-const narrowLayout = '(max-width: 959px)'
+const narrowLayout = '(width < 1152px)'
 const date = new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' })
 const time = new Intl.DateTimeFormat('ru', { timeStyle: 'short' })
 
@@ -21,6 +22,16 @@ function updatedLabel(value) {
 
 function draftTitle(draft) {
   return draft.title?.trim() || 'Без названия'
+}
+
+function DraftPreview({ url }) {
+  const src = usePrivateImage(url)
+  const [failedSource, setFailedSource] = useState(null)
+  return <span className="gift-drafts-list__preview" aria-hidden="true">
+    {src && src !== failedSource
+      ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailedSource(src)} />
+      : <span className="gift-drafts-list__placeholder" />}
+  </span>
 }
 
 function editorSession(draft) {
@@ -283,45 +294,50 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
   return (
     <dialog ref={dialog} className="board-dialog gift-drafts-dialog" aria-labelledby="gift-drafts-title"
       onCancel={event => { event.preventDefault(); back() }}>
-      <header className="gift-drafts-dialog__header">
-        {narrow && showList && <button ref={returnToForm} type="button" className="gift-action" onClick={showEditor}>‹ К форме</button>}
-        <h2 id="gift-drafts-title">{narrow && showList ? 'Черновики' : 'Загадать желание'}</h2>
-        <DialogClose disabled={pending} onClose={closeEditor} />
-      </header>
-      {narrow && !showList && <button ref={listToggle} type="button" className="gift-action gift-drafts-dialog__toggle"
-        onClick={() => setShowList(true)}>Черновики{drafts ? ` · ${drafts.length}` : ''}</button>}
-      <div className="gift-drafts-dialog__layout">
-        <form ref={form} hidden={narrow && showList} onChange={change} onSubmit={publish}>
-          <div className="gift-drafts-dialog__fields" inert={pending}>
-            <GiftEditorFields key={editor.key} companies={companies} company={company} onDraftChange={change}
-              draftFields={editor.draft?.fields} draftPhoto={photoUrl} />
-          </div>
-          <footer className="gift-drafts-dialog__footer">
-            <p role="status">{status}</p>
-            {failure && <div className="gift-drafts-dialog__error">
-              <p role="alert">{failure.kind === 'save' ? 'Не удалось сохранить. ' : ''}{failure.message}</p>
-              {failure.conflict && <button type="button" className="gift-action" onClick={reloadDraft}>Загрузить свежую версию</button>}
-              {failure.kind === 'save' && !failure.conflict &&
-                <button type="button" className="gift-action" onClick={() => void savePending()}>Повторить</button>}
-            </div>}
-            <div className="gift-drafts-dialog__actions">
-              <button type="button" className="gift-action" disabled={pending} onClick={closeEditor}>Закрыть</button>
-              <button type="submit" className="gift-action gift-action--primary" disabled={pending}>Добавить желание</button>
+      <div className="gift-drafts-dialog__layout" data-show-list={narrow && showList}>
+        <section className="gift-drafts-dialog__editor">
+          <header className="gift-drafts-dialog__header">
+            {narrow && showList && <button ref={returnToForm} type="button" className="gift-action" onClick={showEditor}>‹ К форме</button>}
+            <h2 id="gift-drafts-title">{narrow && showList ? 'Черновики' : 'Загадать желание'}</h2>
+            <DialogClose disabled={pending} onClose={closeEditor} />
+          </header>
+          {narrow && !showList && <button ref={listToggle} type="button" className="gift-action gift-drafts-dialog__toggle"
+            onClick={() => setShowList(true)}>Черновики{drafts ? ` · ${drafts.length}` : ''}</button>}
+          <form ref={form} hidden={narrow && showList} onChange={change} onSubmit={publish}>
+            <div className="gift-drafts-dialog__fields" inert={pending}>
+              <GiftEditorFields key={editor.key} companies={companies} company={company} onDraftChange={change}
+                draftFields={editor.draft?.fields} draftPhoto={photoUrl} />
             </div>
-          </footer>
-        </form>
+            <footer className="gift-drafts-dialog__footer">
+              <p role="status">{status}</p>
+              {failure && <div className="gift-drafts-dialog__error">
+                <p role="alert">{failure.kind === 'save' ? 'Не удалось сохранить. ' : ''}{failure.message}</p>
+                {failure.conflict && <button type="button" className="gift-action" onClick={reloadDraft}>Загрузить свежую версию</button>}
+                {failure.kind === 'save' && !failure.conflict &&
+                  <button type="button" className="gift-action" onClick={() => void savePending()}>Повторить</button>}
+              </div>}
+              <div className="gift-drafts-dialog__actions">
+                <button type="button" className="gift-action" disabled={pending} onClick={closeEditor}>Закрыть</button>
+                <button type="submit" className="gift-action gift-action--primary" disabled={pending}>Добавить желание</button>
+              </div>
+            </footer>
+          </form>
+        </section>
         <aside hidden={!listVisible} className="gift-drafts-list" aria-label="Сохранённые черновики">
           {!narrow && <h3>Черновики{drafts ? ` · ${drafts.length}` : ''}</h3>}
-          {listError ? <div>
+          {listError ? <div className="gift-drafts-list__message">
             <p role="alert">{listError}</p>
             <button className="gift-action" type="button" onClick={loadList}>Повторить загрузку</button>
-          </div> : drafts === null ? <p role="status">Загружаем черновики…</p>
-            : !drafts.length ? <p>Черновиков пока нет</p>
+          </div> : drafts === null ? <p className="gift-drafts-list__message" role="status">Загружаем черновики…</p>
+            : !drafts.length ? <p className="gift-drafts-list__message">Черновиков пока нет</p>
               : <ul>{drafts.map(draft => <li key={draft.id} data-active={draft.id === active}>
                 <button className="gift-drafts-list__row" type="button" disabled={pending} onClick={() => selectDraft(draft.id)}
                   aria-current={draft.id === active || undefined}>
-                  <strong>{draftTitle(draft)}</strong>
-                  <time dateTime={draft.updatedAt}>{updatedLabel(draft.updatedAt)}</time>
+                  <DraftPreview url={draft.photoUrl} />
+                  <span className="gift-drafts-list__details">
+                    <strong>{draftTitle(draft)}</strong>
+                    <time dateTime={draft.updatedAt}>{updatedLabel(draft.updatedAt)}</time>
+                  </span>
                 </button>
                 <button type="button" className="gift-action gift-drafts-list__menu" disabled={pending}
                   aria-label={`Действия: ${draftTitle(draft)}`} aria-expanded={menu === draft.id}
@@ -331,7 +347,7 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
               </li>)}</ul>}
           <button type="button" className="gift-action" disabled={pending}
             onClick={() => void withLock(() => continueWith(() => openEditor()))}>+ Новое желание</button>
-          {deleteError && <p role="alert">Не удалось удалить черновик. {deleteError}</p>}
+          {deleteError && <p className="gift-drafts-list__message" role="alert">Не удалось удалить черновик. {deleteError}</p>}
           {confirmDelete && <div className="gift-drafts-list__confirm" role="group" aria-label="Подтверждение удаления">
             <p>Удалить черновик «{draftTitle(confirmDelete)}»?</p>
             <button type="button" className="gift-action" onClick={() => setConfirmDelete(null)}>Отмена</button>
