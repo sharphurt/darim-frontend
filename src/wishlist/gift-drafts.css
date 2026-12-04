@@ -62,6 +62,7 @@
 .gift-drafts-dialog__status { min-height: 1lh; color: #4d5a67; font-size: 16px; }
 .gift-drafts-dialog__error { grid-column: 1 / -1; grid-row: 2; color: #a52b1f; font-size: 16px; }
 .gift-drafts-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.gift-drafts-dialog__actions[data-switching="true"] .gift-action:disabled { opacity: 1; }
 
 .gift-drafts-list:not([hidden]) {
   position: absolute;
