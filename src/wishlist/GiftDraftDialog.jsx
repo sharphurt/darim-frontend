@@ -59,8 +59,6 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
   const [pending, setPending] = useState(false)
   const [showList, setShowList] = useState(false)
   const [narrow, setNarrow] = useState(() => matchMedia(narrowLayout).matches)
-  const [menu, setMenu] = useState(null)
-  const [confirmDelete, setConfirmDelete] = useState(null)
   const [deleteError, setDeleteError] = useState('')
   const listVisible = !narrow || showList
 
@@ -191,7 +189,6 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
     setPhotoUrl(draft?.photoUrl ?? null)
     setStatus(draft ? 'Черновик сохранён' : '')
     setFailure(null)
-    setMenu(null)
     showEditor()
   }
 
@@ -229,8 +226,7 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
   }
 
   function back() {
-    if (confirmDelete) setConfirmDelete(null)
-    else if (narrow && showList) showEditor()
+    if (narrow && showList) showEditor()
     else closeEditor()
   }
 
@@ -255,7 +251,6 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
 
   function removeDraft(draft) {
     void withLock(async () => {
-      setMenu(null)
       setDeleteError('')
       if (draft.id === active) {
         clearTimeout(timer.current)
@@ -267,7 +262,6 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
       } catch (error) {
         if (error.status === 409) loadList()
         if (error.status !== 404) {
-          setConfirmDelete(null)
           setDeleteError(error.message)
           const current = session.current
           if (draft.id === active && !current.conflict && (current.dirty || current.attempt)) scheduleSave()
@@ -275,7 +269,6 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
         }
       }
       listRevision.current += 1
-      setConfirmDelete(null)
       setDrafts(items => items?.filter(item => item.id !== draft.id) ?? null)
       if (draft.id === active) openEditor()
     })
@@ -305,11 +298,11 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
             onClick={() => setShowList(true)}>Черновики{drafts ? ` · ${drafts.length}` : ''}</button>}
           <form ref={form} hidden={narrow && showList} onChange={change} onSubmit={publish}>
             <div className="gift-drafts-dialog__fields" inert={pending}>
-              <GiftEditorFields key={editor.key} companies={companies} company={company} onDraftChange={change}
+              <GiftEditorFields draftRevision={editor.key} companies={companies} company={company} onDraftChange={change}
                 draftFields={editor.draft?.fields} draftPhoto={photoUrl} />
             </div>
             <footer className="gift-drafts-dialog__footer">
-              <p role="status">{status}</p>
+              <p className="gift-drafts-dialog__status" role="status">{status}</p>
               {failure && <div className="gift-drafts-dialog__error">
                 <p role="alert">{failure.kind === 'save' ? 'Не удалось сохранить. ' : ''}{failure.message}</p>
                 {failure.conflict && <button type="button" className="gift-action" onClick={reloadDraft}>Загрузить свежую версию</button>}
@@ -339,20 +332,18 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
                     <time dateTime={draft.updatedAt}>{updatedLabel(draft.updatedAt)}</time>
                   </span>
                 </button>
-                <button type="button" className="gift-action gift-drafts-list__menu" disabled={pending}
-                  aria-label={`Действия: ${draftTitle(draft)}`} aria-expanded={menu === draft.id}
-                  onClick={() => setMenu(menu === draft.id ? null : draft.id)}>⋯</button>
-                {menu === draft.id && <button type="button" className="gift-action gift-drafts-list__delete"
-                  onClick={() => { setConfirmDelete(draft); setMenu(null) }}>Удалить черновик</button>}
+                <button type="button" className="gift-action gift-drafts-list__delete" disabled={pending}
+                  aria-label={`Удалить черновик «${draftTitle(draft)}»`} title="Удалить черновик"
+                  onClick={() => removeDraft(draft)}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
+                  </svg>
+                </button>
               </li>)}</ul>}
           <button type="button" className="gift-action" disabled={pending}
             onClick={() => void withLock(() => continueWith(() => openEditor()))}>+ Новое желание</button>
           {deleteError && <p className="gift-drafts-list__message" role="alert">Не удалось удалить черновик. {deleteError}</p>}
-          {confirmDelete && <div className="gift-drafts-list__confirm" role="group" aria-label="Подтверждение удаления">
-            <p>Удалить черновик «{draftTitle(confirmDelete)}»?</p>
-            <button type="button" className="gift-action" onClick={() => setConfirmDelete(null)}>Отмена</button>
-            <button type="button" className="gift-action gift-action--primary" onClick={() => removeDraft(confirmDelete)}>Удалить</button>
-          </div>}
         </aside>
       </div>
     </dialog>
