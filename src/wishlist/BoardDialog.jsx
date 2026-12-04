@@ -6,6 +6,7 @@ import { SplitDetails, SplitFields } from './GiftSplit.jsx'
 import { artworkCategoryNames } from './cardArtwork.js'
 import { OhmywishesSettings } from './OhmywishesSettings.jsx'
 import { DialogClose } from './DialogClose.jsx'
+import { GiftDraftDialog } from './GiftDraftDialog.jsx'
 
 const actionLabels = {
   'create-company': 'Создать компанию',
@@ -51,31 +52,22 @@ function CardArtworkFields({ catalog, pending, uploaded, onRemove }) {
   </>
 }
 
-export function BoardDialog({ dialog, me, company, companies, managedCompanies, onCompanyAction, pending, error, onClose, onClosed, onSubmit, onLogout, onGiftAction, onCardAction, canSplit, artworkCatalog, onRemoveArtwork, ohmywishesApi, importCompany, onGiftsChanged }) {
+export function BoardDialog(props) {
+  if (props.dialog.kind === 'create') return <GiftDraftDialog api={props.ohmywishesApi} companies={props.companies}
+    company={props.company} onClose={props.onClose} onPublished={props.onPublished} />
+  return <StandardBoardDialog {...props} />
+}
+
+function StandardBoardDialog({ dialog, me, company, companies, managedCompanies, onCompanyAction, pending, error, onClose, onSubmit, onLogout, onGiftAction, onCardAction, canSplit, artworkCatalog, onRemoveArtwork, ohmywishesApi, importCompany, onGiftsChanged }) {
   const ref = useRef(null)
-  const { kind, gift, link, managedCompany, closing } = dialog
+  const { kind, gift, link, managedCompany } = dialog
   useEffect(() => {
     const element = ref.current
     element.showModal()
     return () => element.close()
   }, [])
 
-  useEffect(() => {
-    if (!closing) return
-    const element = ref.current
-    const transition = element.getAnimations().find(animation => animation.transitionProperty === 'opacity')
-    let active = true
-    function finish() {
-      if (!active) return
-      element.close()
-      onClosed()
-    }
-    if (transition) transition.finished.then(finish, finish)
-    else finish()
-    return () => { active = false }
-  }, [closing, onClosed])
-
-  const edit = kind === 'edit' || kind === 'create'
+  const edit = kind === 'edit'
   const visibilityOnly = kind === 'edit' && gift.fromOhmywishes
   const giftDetails = kind === 'gift-details'
   const own = gift?.owner.id === me.user.id
@@ -88,7 +80,7 @@ export function BoardDialog({ dialog, me, company, companies, managedCompanies, 
   const confirmedVariant = variantConfirmation && gift.variantsVersion === dialog.initialVariantsVersion
     ? gift.variants.find(item => item.id === dialog.initialVariantId) : null
   const splitCancel = kind === 'cancel' && gift?.participation?.mode === 'split'
-  const title = edit ? (gift ? 'Редактировать желание' : 'Новое желание')
+  const title = edit ? 'Редактировать желание'
     : kind === 'profile' ? 'Мой профиль' : splitCancel ? 'Выйти из распила' : actionLabels[kind]
   const confirm = variantConfirmation ? kind === 'split' ? 'Распилить этот вариант' : 'Подарить этот вариант'
     : kind === 'split' ? 'Распилить и занять долю'
@@ -100,8 +92,7 @@ export function BoardDialog({ dialog, me, company, companies, managedCompanies, 
     : edit || kind === 'profile' ? 'Сохранить' : 'Подтвердить'
   const state = gift?.participation
   const canManageSplit = splitDetails && gift && !gift.archived && !state.bought
-  const dialogStyle = kind === 'create' ? ' board-dialog--gift board-dialog--create'
-    : edit && !visibilityOnly ? ' board-dialog--gift' : editArtwork ? ' board-dialog--artwork'
+  const dialogStyle = edit && !visibilityOnly ? ' board-dialog--gift' : editArtwork ? ' board-dialog--artwork'
     : kind === 'archive' ? ' board-dialog--archive'
     : kind === 'delete-gift' ? ' board-dialog--delete-gift'
     : kind === 'transfer' ? ' board-dialog--transfer'
@@ -109,12 +100,12 @@ export function BoardDialog({ dialog, me, company, companies, managedCompanies, 
     : kind === 'split' ? ' board-dialog--split' : giftDetails ? ' board-dialog--gift-details' : ''
 
   return (
-    <dialog ref={ref} className={`board-dialog${dialogStyle}`} data-closing={closing}
+    <dialog ref={ref} className={`board-dialog${dialogStyle}`}
       aria-labelledby="dialog-title" onClick={event => {
       if (giftDetails && !pending && event.target === event.currentTarget) onClose()
     }} onCancel={event => {
       event.preventDefault()
-      if (!pending && !closing) onClose()
+      if (!pending) onClose()
     }}>
       {giftDetails ? (
         <section className="gift-details__panel">
@@ -128,10 +119,10 @@ export function BoardDialog({ dialog, me, company, companies, managedCompanies, 
             </div> : <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} />}
           </footer>
         </section>
-      ) : <div className="board-dialog__body"><form inert={closing} onSubmit={event => {
+      ) : <div className="board-dialog__body"><form onSubmit={event => {
         event.preventDefault()
         if (event.currentTarget.querySelector('[data-deck-busy="true"]')) return
-        if (!pending && !closing && !link && !splitDetails && !manageCompanies && !unavailable) onSubmit(new FormData(event.currentTarget))
+        if (!pending && !link && !splitDetails && !manageCompanies && !unavailable) onSubmit(new FormData(event.currentTarget))
       }}>
         <h2 id="dialog-title">{title}</h2>
         {visibilityOnly && <>
@@ -217,7 +208,7 @@ export function BoardDialog({ dialog, me, company, companies, managedCompanies, 
         </footer>
       </>}
       </div>}
-      {kind !== 'transfer' && <DialogClose disabled={pending || closing} onClose={onClose} />}
+      {kind !== 'transfer' && <DialogClose disabled={pending} onClose={onClose} />}
     </dialog>
   )
 }
