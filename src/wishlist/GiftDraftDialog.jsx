@@ -56,7 +56,8 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
   const [listError, setListError] = useState('')
   const [status, setStatus] = useState('')
   const [failure, setFailure] = useState(null)
-  const [pending, setPending] = useState(false)
+  const [pendingAction, setPendingAction] = useState(null)
+  const pending = pendingAction !== null
   const [showList, setShowList] = useState(false)
   const [narrow, setNarrow] = useState(() => matchMedia(narrowLayout).matches)
   const [deleteError, setDeleteError] = useState('')
@@ -192,10 +193,10 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
     showEditor()
   }
 
-  async function withLock(action) {
+  async function withLock(action, kind = 'write') {
     if (locked.current) return
     locked.current = true
-    setPending(true)
+    setPendingAction(kind)
     try {
       await action()
     } catch (error) {
@@ -203,7 +204,7 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
       showEditor()
     } finally {
       locked.current = false
-      setPending(false)
+      setPendingAction(null)
     }
   }
 
@@ -218,7 +219,7 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
 
   function selectDraft(id) {
     if (id === active) return showEditor()
-    void withLock(() => continueWith(async () => openEditor(await api.draft(id))))
+    void withLock(() => continueWith(async () => openEditor(await api.draft(id))), 'switch')
   }
 
   function closeEditor() {
@@ -309,7 +310,7 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
                 {failure.kind === 'save' && !failure.conflict &&
                   <button type="button" className="gift-action" onClick={() => void savePending()}>Повторить</button>}
               </div>}
-              <div className="gift-drafts-dialog__actions">
+              <div className="gift-drafts-dialog__actions" data-switching={pendingAction === 'switch'}>
                 <button type="button" className="gift-action" disabled={pending} onClick={closeEditor}>Закрыть</button>
                 <button type="submit" className="gift-action gift-action--primary" disabled={pending}>Добавить желание</button>
               </div>
@@ -342,7 +343,7 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
                 </button>
               </li>)}</ul>}
           <button type="button" className="gift-action" disabled={pending}
-            onClick={() => void withLock(() => continueWith(() => openEditor()))}>+ Новое желание</button>
+            onClick={() => void withLock(() => continueWith(() => openEditor()), 'switch')}>+ Новое желание</button>
           {deleteError && <p className="gift-drafts-list__message" role="alert">Не удалось удалить черновик. {deleteError}</p>}
         </aside>
       </div>
