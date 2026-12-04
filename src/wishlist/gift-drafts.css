@@ -1,6 +1,6 @@
 .board-dialog.gift-drafts-dialog {
   --dialog-padding: clamp(16px, 3vw, 32px);
-  width: min(calc(100% - 24px), 1144px);
+  width: min(900px, calc(100% - 512px));
   padding: 0;
   background: transparent;
   overflow: visible;
@@ -29,10 +29,7 @@
   margin: 0;
 }
 .gift-drafts-dialog__layout {
-  display: grid;
-  grid-template-columns: minmax(0, 900px) 220px;
-  align-items: start;
-  gap: 24px;
+  position: relative;
 }
 
 .gift-drafts-dialog [hidden] { display: none; }
@@ -53,6 +50,8 @@
 
 .gift-drafts-dialog .gift-drafts-dialog__footer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   flex: none;
   justify-content: stretch;
   gap: 8px;
@@ -60,19 +59,22 @@
   padding-block-start: 12px;
 }
 
-.gift-drafts-dialog__footer > p { color: #4d5a67; font-size: 16px; }
-.gift-drafts-dialog__footer > p:empty { display: none; }
-.gift-drafts-dialog__error { color: #a52b1f; font-size: 16px; }
+.gift-drafts-dialog__status { min-height: 1lh; color: #4d5a67; font-size: 16px; }
+.gift-drafts-dialog__error { grid-column: 1 / -1; grid-row: 2; color: #a52b1f; font-size: 16px; }
 .gift-drafts-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
 .gift-drafts-list:not([hidden]) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(100% + 24px);
+  width: 220px;
   display: grid;
   gap: 12px;
-  max-height: calc(100dvh - 40px);
+  max-height: 100%;
   overflow: auto;
 }
 
-.gift-drafts-list h3, .gift-drafts-list__message, .gift-drafts-list__confirm {
+.gift-drafts-list h3, .gift-drafts-list__message {
   margin: 0;
   padding: 12px;
   border-radius: 14px;
@@ -138,10 +140,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.gift-drafts-list .gift-drafts-list__menu { min-width: 44px; padding-inline: 8px; background: transparent; }
-.gift-drafts-list__delete { grid-column: 1 / -1; margin: 0 8px 8px; }
-.gift-drafts-list__confirm { display: flex; flex-wrap: wrap; gap: 8px; }
-.gift-drafts-list__confirm p { flex-basis: 100%; }
+.gift-drafts-list .gift-drafts-list__delete {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
 
 @media (width < 1152px) {
   .board-dialog.gift-drafts-dialog {
@@ -149,10 +154,11 @@
     overflow: hidden;
     background: var(--surface);
   }
-  .gift-drafts-dialog__layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .gift-drafts-dialog__editor > form:not([hidden]) { max-height: calc(100dvh - 180px); }
   .gift-drafts-dialog__layout[data-show-list="true"] .gift-drafts-dialog__editor { padding-bottom: 0; }
   .gift-drafts-list:not([hidden]) {
+    position: static;
+    width: auto;
     max-height: calc(100dvh - 160px);
     padding: 0 var(--dialog-padding) var(--dialog-padding);
   }
@@ -162,6 +168,7 @@
 
 @media (max-width: 760px) {
   .gift-drafts-dialog .gift-editor { grid-template-columns: minmax(0, 1fr); }
+  .gift-drafts-dialog .gift-drafts-dialog__footer { grid-template-columns: minmax(0, 1fr); }
   .gift-drafts-dialog__actions .gift-action--primary { order: -1; }
   .gift-drafts-dialog__actions .gift-action { flex-basis: 100%; }
 }

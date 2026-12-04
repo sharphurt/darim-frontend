@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cardPhoto } from './giftPresentation.js'
 import { usePrivateImage } from '../api/usePrivateImage.js'
 
@@ -9,14 +9,24 @@ const maxPhotoBytes = maxPhotoMegabytes * 1024 * 1024
 const priceStep = 0.01
 const priceWheelStep = 100
 
-function PhotoField({ gift, pending, onDraftChange, draftPhoto }) {
+function PhotoField({ gift, pending, onDraftChange, draftPhoto, draftRevision }) {
   const input = useRef(null)
+  const previousRevision = useRef(draftRevision)
   const original = onDraftChange ? draftPhoto : gift && cardPhoto(gift)
   const originalSource = usePrivateImage(onDraftChange ? original : undefined)
   const [preview, setPreview] = useState('')
   const [removed, setRemoved] = useState(false)
   const [error, setError] = useState('')
   const source = preview || (!removed && (onDraftChange ? originalSource : original))
+
+  useLayoutEffect(() => {
+    if (previousRevision.current === draftRevision) return
+    previousRevision.current = draftRevision
+    input.current.setCustomValidity('')
+    setPreview('')
+    setRemoved(false)
+    setError('')
+  }, [draftRevision])
 
   useEffect(() => {
     if (preview) return () => URL.revokeObjectURL(preview)
@@ -70,14 +80,23 @@ function PhotoField({ gift, pending, onDraftChange, draftPhoto }) {
   )
 }
 
-export function CompanyFields({ companies, company, gift, draft = false }) {
+export function CompanyFields({ companies, company, gift, draft = false, draftRevision }) {
   const missing = draft ? (gift?.visibility?.companyIds ?? []).filter(id => !companies.some(item => item.id === id)) : []
-  const [selected, setSelected] = useState(() => draft && gift ? gift.visibility.companyIds : companies.filter(item => gift
+  const initialSelection = useCallback(() => draft && gift ? gift.visibility.companyIds : companies.filter(item => gift
     ? gift.visibility?.allCompanies || gift.visibility?.companyIds?.includes(item.id)
-    : item.id === company?.id).map(item => item.id))
+    : item.id === company?.id).map(item => item.id), [draft, gift, companies, company])
+  const previousRevision = useRef(draftRevision)
+  const [selected, setSelected] = useState(initialSelection)
   const [allCompanies, setAllCompanies] = useState(Boolean(gift?.fromOhmywishes && gift.visibility?.allCompanies))
   const [shared, setShared] = useState(allCompanies || selected.length > 0)
   const all = gift?.fromOhmywishes ? allCompanies : companies.every(item => selected.includes(item.id))
+  useLayoutEffect(() => {
+    if (previousRevision.current === draftRevision) return
+    previousRevision.current = draftRevision
+    const ids = initialSelection()
+    setSelected(ids)
+    setShared(ids.length > 0)
+  }, [draftRevision, initialSelection])
   return (
     <fieldset className="gift-editor__companies">
       <legend>{draft ? 'Видимость после добавления' : 'Видимость'}</legend>
@@ -124,18 +143,27 @@ export function CompanyFields({ companies, company, gift, draft = false }) {
   )
 }
 
-export function GiftEditorFields({ gift, company, companies, pending, draftFields, draftPhoto, onDraftChange }) {
+export function GiftEditorFields({ gift, company, companies, pending, draftFields, draftPhoto, draftRevision, onDraftChange }) {
   const details = gift?.details
   const draft = Boolean(onDraftChange)
   const initial = draft ? draftFields : details
   const priceInput = useRef(null)
   const urlInput = useRef(null)
   const titleInput = useRef(null)
+  const previousRevision = useRef(draftRevision)
   const nextVariantKey = useRef(0)
   const [variants, setVariants] = useState(() =>
     (draftFields?.variants ?? gift?.variants ?? []).map((variant, index) => ({ ...variant, key: variant.id ?? `saved-${index}` })))
   const [unlimited, setUnlimited] = useState(Boolean(draftFields?.unlimited))
   const hasVariants = variants.length > 0
+
+  useLayoutEffect(() => {
+    if (previousRevision.current === draftRevision) return
+    previousRevision.current = draftRevision
+    titleInput.current.form.reset()
+    setVariants((draftFields?.variants ?? []).map((variant, index) => ({ ...variant, key: `saved-${index}` })))
+    setUnlimited(Boolean(draftFields?.unlimited))
+  }, [draftRevision, draftFields])
 
   function addVariant() {
     const first = !hasVariants
@@ -163,15 +191,15 @@ export function GiftEditorFields({ gift, company, companies, pending, draftField
 
   return (
     <div className="gift-editor">
-      <PhotoField gift={gift} pending={pending} draftPhoto={draftPhoto} onDraftChange={onDraftChange} />
+      <PhotoField draftRevision={draftRevision} gift={gift} pending={pending} draftPhoto={draftPhoto} onDraftChange={onDraftChange} />
       <div className="gift-editor__fields">
         <label>Название (до {maxTitleLength} символов)
-          <input ref={titleInput} name="title" required maxLength={maxTitleLength} defaultValue={initial?.title} />
+          <input ref={titleInput} name="title" required maxLength={maxTitleLength} defaultValue={initial?.title ?? ''} />
         </label>
         <div hidden={hasVariants}>
-          <label>Ссылка<input ref={urlInput} name="url" disabled={hasVariants} inputMode="url" maxLength="2048" defaultValue={initial?.url} /></label>
+          <label>Ссылка<input ref={urlInput} name="url" disabled={hasVariants} inputMode="url" maxLength="2048" defaultValue={initial?.url ?? ''} /></label>
           <label>Цена, ₽<input ref={priceInput} name="price" disabled={hasVariants} type={draft ? 'text' : 'number'} inputMode="decimal"
-            min="0" max="100000000" step={priceStep} maxLength={32} defaultValue={initial?.price} /></label>
+            min="0" max="100000000" step={priceStep} maxLength={32} defaultValue={initial?.price ?? ''} /></label>
         </div>
         {!gift?.unlimited && !unlimited && <div className="gift-variant-editor">
           <input type="hidden" name="editVariants" value="true" />
@@ -180,10 +208,10 @@ export function GiftEditorFields({ gift, company, companies, pending, draftField
             <input name="variantIds" type="hidden" value={variant.id ?? ''} />
             <label>Название модели<input name="variantTitles" required maxLength={maxTitleLength} defaultValue={variant.title} /></label>
             <label>Описание варианта<textarea name="variantDescriptions" rows="2" maxLength="2000"
-              defaultValue={variant.description} /></label>
-            <label>Ссылка<input name="variantUrls" inputMode="url" maxLength="2048" defaultValue={variant.url} /></label>
+              defaultValue={variant.description ?? ''} /></label>
+            <label>Ссылка<input name="variantUrls" inputMode="url" maxLength="2048" defaultValue={variant.url ?? ''} /></label>
             <label>Цена, ₽<input name="variantPrices" type={draft ? 'text' : 'number'} inputMode="decimal"
-              min="0" max="100000000" step={priceStep} maxLength={32} defaultValue={variant.price} /></label>
+              min="0" max="100000000" step={priceStep} maxLength={32} defaultValue={variant.price ?? ''} /></label>
             <button type="button" className="gift-action" aria-label={`Удалить вариант ${index + 1}`}
               onClick={() => {
                 setVariants(current => current.filter(item => item.key !== variant.key))
@@ -192,10 +220,10 @@ export function GiftEditorFields({ gift, company, companies, pending, draftField
           </fieldset>)}
           <button type="button" className="gift-action" disabled={pending} onClick={addVariant}>Добавить вариант</button>
         </div>}
-        <label>Комментарий<textarea name="comment" rows="3" maxLength="2000" defaultValue={initial?.comment} /></label>
+        <label>Комментарий<textarea name="comment" rows="3" maxLength="2000" defaultValue={initial?.comment ?? ''} /></label>
         {!gift && <label className="dialog-check"><input type="checkbox" name="unlimited" disabled={hasVariants} checked={unlimited}
           onChange={event => setUnlimited(event.target.checked)} /> Бесконечное желание</label>}
-        <CompanyFields companies={companies} company={company} draft={draft}
+        <CompanyFields draftRevision={draftRevision} companies={companies} company={company} draft={draft}
           gift={draftFields ? { visibility: { companyIds: draftFields.companyIds } } : gift} />
       </div>
     </div>
