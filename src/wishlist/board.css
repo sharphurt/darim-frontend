@@ -526,6 +526,14 @@
   padding: 0 var(--gift-dialog-padding-inline) var(--gift-dialog-padding-block);
 }
 .board-dialog .gift-details__panel footer:empty { display: none; }
+.unlimited-gift-mark {
+  display: inline-block;
+  margin-inline-start: .35em;
+  font-size: .85em;
+  line-height: 1;
+}
+.unlimited-booking-count { margin: 0; font-size: .8rem; }
+.unlimited-booking-list { margin-block: .25rem 0; padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
 .board-dialog__close {
   display: none;
   place-items: center;

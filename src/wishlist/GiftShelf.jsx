@@ -18,7 +18,7 @@ function countColumns() {
   return firstMatch < 0 ? 1 : 4 - firstMatch
 }
 
-export function GiftShelf({ ownerId, title, label = title ?? 'Мои желания', gifts, viewerId, canSplit, onAction, pending, artwork }) {
+export function GiftShelf({ ownerId, title, label = title ?? 'Мои желания', gifts, viewerId, canSplit, onAction, pending, artwork, manageUnlimitedBooking }) {
   const columns = useSyncExternalStore(subscribeColumns, countColumns)
   const rows = useMemo(() => Array.from({ length: Math.ceil(gifts.length / columns) },
     (_, index) => gifts.slice(index * columns, (index + 1) * columns)), [gifts, columns])
@@ -33,7 +33,8 @@ export function GiftShelf({ ownerId, title, label = title ?? 'Мои желан�
       <div className="gift-shelf__cards" ref={shelf}>
         {rows.map(row => <ul className="gift-row" key={row[0].id}>
           {row.map(gift => <GiftCard key={gift.id} gift={gift} viewerId={viewerId}
-            openDetails={columns <= 2} canSplit={canSplit} onAction={onAction} pending={pending} artwork={artwork} />)}
+            openDetails={columns <= 2 || (manageUnlimitedBooking && Boolean(gift.ownUnlimitedBooking))}
+            canSplit={canSplit} onAction={onAction} pending={pending} artwork={artwork} />)}
         </ul>)}
       </div>
     </section>

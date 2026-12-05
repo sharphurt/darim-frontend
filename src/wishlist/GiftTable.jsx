@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { formatGiftPrice, formatPrice, safeLink } from './giftPresentation.js'
 import { isFreeGift, sortTableGifts, tableGiftStatus } from './giftTableSorting.js'
 import { GiftPhoto } from './GiftPhoto.jsx'
+import { UnlimitedBookingCount, UnlimitedGiftMark } from './UnlimitedBooking.jsx'
 import './giftTable.css'
 
 const columns = [
@@ -57,7 +58,9 @@ export function GiftTable({ gifts, archived, canFilterFree, onAction }) {
                 <GiftPhoto gift={gift} className="gift-table__photo" thumbnail />
                 <div className="gift-table__description">
                   <button type="button" className="gift-table__title" aria-haspopup="dialog"
-                    onClick={() => onAction(gift, 'gift-details')}>{gift.details.title}</button>
+                    onClick={() => onAction(gift, 'gift-details')}>{gift.details.title}<UnlimitedGiftMark gift={gift} /></button>
+                  <UnlimitedBookingCount gift={gift} />
+                  {gift.ownUnlimitedBooking?.title && <p className="gift-table__comment">{gift.ownUnlimitedBooking.title}</p>}
                   {gift.selectedVariant && <p className="gift-table__comment">{gift.selectedVariant.title} · {formatPrice(gift.selectedVariant.price) || 'Цена не указана'}</p>}
                   {gift.details.comment && <p className="gift-table__comment">{gift.details.comment}</p>}
                 </div>

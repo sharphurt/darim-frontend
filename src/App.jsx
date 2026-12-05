@@ -348,13 +348,14 @@ export default function App() {
             label={archived ? 'Архив желаний' : undefined}
             gifts={group.gifts} viewerId={me.user.id} canSplit={(company?.members.length ?? 0) >= 3}
             onAction={handleGiftAction}
-            pending={pending} artwork={collection} />)}
+            pending={pending} artwork={collection} manageUnlimitedBooking={view === 'giving' && !archived} />)}
         </>}
       </main>
       {displayedDialog && me && (['notices', 'shares', 'requests'].includes(displayedDialog.kind)
         ? <AccountTools key={displayedDialog.kind} kind={displayedDialog.kind} api={board.api} companies={companies} onClose={closeDialog} />
         : <BoardDialog key={displayedDialog.kind} dialog={displayedDialog} me={me} company={company} companies={companies} pending={pending}
         ohmywishesApi={board.api} importCompany={view === 'board' && !archived ? company : undefined} onGiftsChanged={board.refresh}
+        manageUnlimitedBooking={view === 'giving' && !archived}
         artworkCatalog={collection.catalog} onRemoveArtwork={removeArtwork}
         onLogout={logout}
         managedCompanies={managedCompanies}
