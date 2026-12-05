@@ -348,7 +348,7 @@ export default function App() {
             label={archived ? 'Архив желаний' : undefined}
             gifts={group.gifts} viewerId={me.user.id} canSplit={(company?.members.length ?? 0) >= 3}
             onAction={handleGiftAction}
-            pending={pending} artwork={collection} />)}
+            pending={pending} artwork={collection} manageUnlimitedBooking={view === 'giving' && !archived} />)}
         </>}
       </main>
       {displayedDialog && me && (['notices', 'shares', 'requests'].includes(displayedDialog.kind)
