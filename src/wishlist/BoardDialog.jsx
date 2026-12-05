@@ -123,7 +123,9 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
     : kind === 'delete-gift' ? ' board-dialog--delete-gift'
     : kind === 'transfer' ? ' board-dialog--transfer'
     : splitDetails ? ' board-dialog--split board-dialog--split-details'
-    : kind === 'split' ? ' board-dialog--split' : giftDetails ? ' board-dialog--gift-details' : ''
+    : kind === 'split' ? ' board-dialog--split'
+    : bookingDetails ? ' board-dialog--gift-details board-dialog--booking-details'
+    : giftDetails ? ' board-dialog--gift-details' : ''
 
   return (
     <dialog ref={ref} className={`board-dialog${dialogStyle}`}
@@ -134,7 +136,7 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
       if (!pending) onClose()
     }}>
       {giftDetails ? (
-        <section className={`gift-details__panel${bookingDetails ? ' gift-details__panel--booking' : ''}`}>
+        <section className="gift-details__panel">
           <div className="gift-details__content" tabIndex={0}>
             <GiftBackContent gift={gift} own={own} canSplit={canSplit} pending={pending} onAction={onCardAction} modal bookingDetails={bookingDetails} />
             {error && <p className="board-error" role="alert">{error}</p>}
@@ -144,7 +146,11 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
               <OwnerGiftActions gift={gift} pending={pending} onAction={onCardAction} />
             </div> : bookingDetails ? <>
               {!gift.ownUnlimitedBooking.delivered && <button type="button" className="gift-action gift-action--primary"
-                disabled={pending} onClick={() => onGiftAction('mark-delivered', gift)}>Отметить подаренным</button>}
+                disabled={pending} onClick={() => onGiftAction('mark-delivered', gift)}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" /></svg>
+                Отметить подаренным
+              </button>}
               <div className="booking-details__secondary">
                 <button type="button" className="gift-action" disabled={pending} onClick={() => onGiftAction('name-booking', gift)}>
                   {gift.ownUnlimitedBooking.title ? 'Изменить название' : 'Указать, что дарю'}

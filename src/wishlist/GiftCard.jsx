@@ -78,28 +78,35 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
       </div>}
     </>} />
   return <>
+    {bookingDetails && <div className="booking-details__status">
+      <svg width="50" height="30" viewBox="0 0 62 38" fill="none" role="img" aria-label="Бесконечное желание">
+        <path d="M17.5 8C11.149 8 6 12.925 6 19C6 25.075 11.149 30 17.5 30C23.5 30 27.6 25.3 31 19C34.4 12.7 38.5 8 44.5 8C50.851 8 56 12.925 56 19C56 25.075 50.851 30 44.5 30C38.5 30 34.4 25.3 31 19C27.6 12.7 23.5 8 17.5 8Z"
+          stroke="currentColor" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span>{gift.ownUnlimitedBooking.delivered ? 'Подарено' : 'Забронировано вами'}</span>
+    </div>}
     {modal && <GiftPhoto gift={gift} className="gift-details__photo" />}
     <header>
-      <Heading id={modal ? 'dialog-title' : undefined} className={canDelete ? 'gift-title--deletable' : undefined}>{title}<UnlimitedGiftMark gift={gift} /></Heading>
+      <Heading id={modal ? 'dialog-title' : undefined} className={canDelete ? 'gift-title--deletable' : undefined}>{title}{!bookingDetails && <UnlimitedGiftMark gift={gift} />}</Heading>
       <UnlimitedBookingCount gift={gift} />
       {!bookingDetails && gift.ownUnlimitedBooking?.title && <p>{gift.ownUnlimitedBooking.title}</p>}
       {!bookingDetails && gift.ownUnlimitedBooking?.delivered && <p>Подарено</p>}
       {deleteButton}
-      <div className="gift-card__meta">
+      {(!bookingDetails || formattedPrice || link) && <div className="gift-card__meta">
         {formattedPrice && <p>{formattedPrice}</p>}
         {link && <a href={link} target="_blank" rel="noreferrer">
           Где купить <span className="gift-card__shop-arrow" aria-hidden="true" />
         </a>}
-      </div>
+      </div>}
     </header>
     {(gift.participation?.mode === 'external' ||
       gift.participation?.mode === 'split' && gift.participation.bought) && <p>{giftBadge(gift)}</p>}
-    {(!showVariants || comment) && <div className={modal ? undefined : 'gift-card__body'}>
+    {(comment || !showVariants && !bookingDetails) && <div className={modal ? undefined : 'gift-card__body'}>
       {comment && <p className="gift-card__comment" tabIndex={modal ? undefined : 0} onClick={onCommentClick}>{comment}</p>}
     </div>}
-    {bookingDetails && <div className="booking-details__summary">
-      <strong>{gift.ownUnlimitedBooking.delivered ? 'Подарено' : 'Ваша бронь'}</strong>
-      {gift.ownUnlimitedBooking.title && <p>{gift.ownUnlimitedBooking.title}</p>}
+    {bookingDetails && gift.ownUnlimitedBooking.title && <div className="booking-details__summary">
+      <span>Ваша бронь</span>
+      <p>{gift.ownUnlimitedBooking.title}</p>
     </div>}
     {gift.selectedVariant && <VariantDetails variant={gift.selectedVariant} selected />}
     {showVariants && <GiftVariants key={gift.variantsVersion} gift={gift} pending={pending}
