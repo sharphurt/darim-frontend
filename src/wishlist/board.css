@@ -640,6 +640,16 @@
   line-height: 16px;
 }
 .booking-details__summary p { font-size: 17px; line-height: 22px; font-weight: 500; }
+.board-dialog--booking-details .booking-details__editor { gap: 6px; }
+.booking-details__editor label { color: var(--booking-secondary); font-size: 12px; }
+.booking-details__editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.board-dialog--booking-details .booking-details__editor-actions .gift-action {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.board-dialog--booking-details .booking-details__editor-actions .gift-action--primary { background: #d34336; }
 .board-dialog--booking-details .gift-details__panel footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

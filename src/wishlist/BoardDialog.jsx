@@ -8,6 +8,7 @@ import { OhmywishesSettings } from './OhmywishesSettings.jsx'
 import { DialogClose } from './DialogClose.jsx'
 import { GiftDraftDialog } from './GiftDraftDialog.jsx'
 import { UnlimitedBookingList, UnlimitedBookingTitle, UnlimitedGiftMark } from './UnlimitedBooking.jsx'
+import { BookingDetailsPanel } from './BookingDetailsPanel.jsx'
 
 const actionLabels = {
   'create-company': 'Создать компанию',
@@ -18,8 +19,6 @@ const actionLabels = {
   'invite-result': 'Ссылка для приглашения',
   'card-artwork': 'Фоны и узоры',
   reserve: 'Забронировать подарок',
-  'name-booking': 'Что вы хотите подарить?',
-  'mark-delivered': 'Отметить подаренным',
   split: 'Дарить вместе',
   'split-details': 'Участники распила',
   cancel: 'Снять бронь',
@@ -61,7 +60,7 @@ export function BoardDialog(props) {
   return <StandardBoardDialog {...props} />
 }
 
-function StandardBoardDialog({ dialog, me, company, companies, managedCompanies, onCompanyAction, pending, error, onClose, onSubmit, onLogout, onGiftAction, onCardAction, canSplit, artworkCatalog, onRemoveArtwork, ohmywishesApi, importCompany, onGiftsChanged, manageUnlimitedBooking }) {
+function StandardBoardDialog({ dialog, me, company, companies, managedCompanies, onCompanyAction, pending, error, onClose, onSubmit, onLogout, onGiftAction, onCardAction, canSplit, artworkCatalog, onRemoveArtwork, ohmywishesApi, importCompany, onGiftsChanged, manageUnlimitedBooking, onBookingAction }) {
   const ref = useRef(null)
   const { kind, gift, link, managedCompany } = dialog
   const unlimitedReserve = kind === 'reserve' && gift.unlimited
@@ -112,10 +111,9 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
     : kind === 'delete-gift' ? 'Удалить'
     : kind === 'delete-company' ? 'Удалить компанию'
     : kind === 'invite-company' ? 'Создать ссылку'
-    : kind === 'mark-delivered' ? 'Отметить подаренным'
     : unlimitedReserve ? 'Забронировать'
     : editArtwork ? 'Загрузить'
-    : edit || kind === 'profile' || kind === 'name-booking' ? 'Сохранить' : 'Подтвердить'
+    : edit || kind === 'profile' ? 'Сохранить' : 'Подтвердить'
   const state = gift?.participation
   const canManageSplit = splitDetails && gift && !gift.archived && !state.bought
   const dialogStyle = edit && !visibilityOnly ? ' board-dialog--gift' : editArtwork ? ' board-dialog--artwork'
@@ -135,29 +133,17 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
       event.preventDefault()
       if (!pending) onClose()
     }}>
-      {giftDetails ? (
+      {bookingDetails ? <BookingDetailsPanel gift={gift} pending={pending} error={error} onAction={onBookingAction} />
+      : giftDetails ? (
         <section className="gift-details__panel">
           <div className="gift-details__content" tabIndex={0}>
-            <GiftBackContent gift={gift} own={own} canSplit={canSplit} pending={pending} onAction={onCardAction} modal bookingDetails={bookingDetails} />
+            <GiftBackContent gift={gift} own={own} canSplit={canSplit} pending={pending} onAction={onCardAction} modal />
             {error && <p className="board-error" role="alert">{error}</p>}
           </div>
           <footer>
             {own ? <div className="gift-card__actions">
               <OwnerGiftActions gift={gift} pending={pending} onAction={onCardAction} />
-            </div> : bookingDetails ? <>
-              {!gift.ownUnlimitedBooking.delivered && <button type="button" className="gift-action gift-action--primary"
-                disabled={pending} onClick={() => onGiftAction('mark-delivered', gift)}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
-                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" /></svg>
-                Отметить подаренным
-              </button>}
-              <div className="booking-details__secondary">
-                <button type="button" className="gift-action" disabled={pending} onClick={() => onGiftAction('name-booking', gift)}>
-                  {gift.ownUnlimitedBooking.title ? 'Изменить название' : 'Указать, что дарю'}
-                </button>
-                <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} quietCancel />
-              </div>
-            </> : <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} />}
+            </div> : <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} />}
           </footer>
         </section>
       ) : <div className="board-dialog__body"><form onSubmit={event => {
@@ -213,8 +199,6 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
           {!bookingLoad && <p role="status">Загружаем брони…</p>}
           <UnlimitedBookingTitle pending={pending} />
         </>}
-        {kind === 'name-booking' && <UnlimitedBookingTitle title={gift.ownUnlimitedBooking?.title} pending={pending} />}
-        {kind === 'mark-delivered' && gift.ownUnlimitedBooking?.title && <p>{gift.ownUnlimitedBooking.title}</p>}
         {kind === 'archive' && <p>Карточка переместится в архив. Все бронирования с неё снимутся.</p>}
         {kind === 'delete-gift' && <p>Восстановить желание будет нельзя. Брони и сборы будут удалены, а их участники получат уведомление.</p>}
         {kind === 'split' && <SplitFields gift={gift} maxSlots={(company?.members.length ?? 0) - 1} />}

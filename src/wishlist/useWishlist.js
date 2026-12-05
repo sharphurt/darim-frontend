@@ -180,7 +180,7 @@ export function useWishlist(archived) {
         : current)
     })
     const fields = kind === 'transfer' ? { userId: field('userId') } : variantSelection(form)
-    if (gift.unlimited && (kind === 'reserve' || kind === 'name-booking')) fields.bookingTitle = field('bookingTitle')
+    if (gift.unlimited && kind === 'reserve') fields.bookingTitle = field('bookingTitle')
     return actOnGift(gift.id, kind, fields)
   }
 
