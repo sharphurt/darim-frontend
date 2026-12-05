@@ -8,7 +8,7 @@ import { GiftPhoto } from './GiftPhoto.jsx'
 import { usePrivateImage } from '../api/usePrivateImage.js'
 import { UnlimitedBookingCount, UnlimitedGiftMark } from './UnlimitedBooking.jsx'
 
-export function GiftActions({ gift, canSplit, onAction, pending }) {
+export function GiftActions({ gift, canSplit, onAction, pending, quietCancel = false }) {
   const state = gift.participation
 
   const action = (id, label, primary = false) => (
@@ -24,7 +24,7 @@ export function GiftActions({ gift, canSplit, onAction, pending }) {
   if (state.mode === 'free') return <>{canSplit && !gift.unlimited && action('split', 'Распилить')}{action('reserve', 'Хочу подарить!', true)}</>
   if (state.isMine) {
     return <>
-      {state.isCoordinator && action('cancel', 'Снять бронь', true)}
+      {state.isCoordinator && action('cancel', 'Снять бронь', !quietCancel)}
     </>
   }
   if (state.mode === 'split' && (state.open ?? state.taken < state.slots)) return action('join', 'Присоединиться!', true)
@@ -42,7 +42,7 @@ export function OwnerGiftActions({ gift, pending, onAction }) {
   </>
 }
 
-export function GiftBackContent({ gift, own, canSplit, pending, onAction, onCommentClick, modal = false, deck }) {
+export function GiftBackContent({ gift, own, canSplit, pending, onAction, onCommentClick, modal = false, deck, bookingDetails }) {
   const { title, comment, url } = gift.details
   const formattedPrice = formatGiftPrice(gift)
   const link = safeLink(url)
@@ -82,8 +82,8 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
     <header>
       <Heading id={modal ? 'dialog-title' : undefined} className={canDelete ? 'gift-title--deletable' : undefined}>{title}<UnlimitedGiftMark gift={gift} /></Heading>
       <UnlimitedBookingCount gift={gift} />
-      {gift.ownUnlimitedBooking?.title && <p>{gift.ownUnlimitedBooking.title}</p>}
-      {gift.ownUnlimitedBooking?.delivered && <p>Подарено</p>}
+      {!bookingDetails && gift.ownUnlimitedBooking?.title && <p>{gift.ownUnlimitedBooking.title}</p>}
+      {!bookingDetails && gift.ownUnlimitedBooking?.delivered && <p>Подарено</p>}
       {deleteButton}
       <div className="gift-card__meta">
         {formattedPrice && <p>{formattedPrice}</p>}
@@ -96,6 +96,10 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
       gift.participation?.mode === 'split' && gift.participation.bought) && <p>{giftBadge(gift)}</p>}
     {(!showVariants || comment) && <div className={modal ? undefined : 'gift-card__body'}>
       {comment && <p className="gift-card__comment" tabIndex={modal ? undefined : 0} onClick={onCommentClick}>{comment}</p>}
+    </div>}
+    {bookingDetails && <div className="booking-details__summary">
+      <strong>{gift.ownUnlimitedBooking.delivered ? 'Подарено' : 'Ваша бронь'}</strong>
+      {gift.ownUnlimitedBooking.title && <p>{gift.ownUnlimitedBooking.title}</p>}
     </div>}
     {gift.selectedVariant && <VariantDetails variant={gift.selectedVariant} selected />}
     {showVariants && <GiftVariants key={gift.variantsVersion} gift={gift} pending={pending}
