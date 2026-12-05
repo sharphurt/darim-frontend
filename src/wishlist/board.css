@@ -526,6 +526,31 @@
   padding: 0 var(--gift-dialog-padding-inline) var(--gift-dialog-padding-block);
 }
 .board-dialog .gift-details__panel footer:empty { display: none; }
+.gift-details__panel--booking { min-height: 0; }
+.board-dialog .gift-details__panel--booking footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.booking-details__summary {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--page-background);
+}
+.booking-details__summary strong { font-size: var(--ui-tertiary-size); }
+.booking-details__summary p { margin: 0; }
+.booking-details__secondary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+  gap: 10px;
+}
+.booking-details__secondary .gift-action {
+  min-height: 40px;
+  background: var(--page-background);
+  color: inherit;
+}
 .unlimited-gift-mark {
   display: inline-block;
   margin-inline-start: .35em;

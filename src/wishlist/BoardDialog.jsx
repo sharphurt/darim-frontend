@@ -91,6 +91,7 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
   const edit = kind === 'edit'
   const visibilityOnly = kind === 'edit' && gift.fromOhmywishes
   const giftDetails = kind === 'gift-details'
+  const bookingDetails = giftDetails && manageUnlimitedBooking && gift.ownUnlimitedBooking && !gift.archived
   const own = gift?.owner.id === me.user.id
   const splitDetails = kind === 'split-details'
   const editArtwork = kind === 'card-artwork'
@@ -133,24 +134,24 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
       if (!pending) onClose()
     }}>
       {giftDetails ? (
-        <section className="gift-details__panel">
+        <section className={`gift-details__panel${bookingDetails ? ' gift-details__panel--booking' : ''}`}>
           <div className="gift-details__content" tabIndex={0}>
-            <GiftBackContent gift={gift} own={own} canSplit={canSplit} pending={pending} onAction={onCardAction} modal />
+            <GiftBackContent gift={gift} own={own} canSplit={canSplit} pending={pending} onAction={onCardAction} modal bookingDetails={bookingDetails} />
             {error && <p className="board-error" role="alert">{error}</p>}
           </div>
           <footer>
             {own ? <div className="gift-card__actions">
               <OwnerGiftActions gift={gift} pending={pending} onAction={onCardAction} />
-            </div> : <>
-              <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} />
-              {manageUnlimitedBooking && gift.ownUnlimitedBooking && !gift.archived && <>
+            </div> : bookingDetails ? <>
+              {!gift.ownUnlimitedBooking.delivered && <button type="button" className="gift-action gift-action--primary"
+                disabled={pending} onClick={() => onGiftAction('mark-delivered', gift)}>Отметить подаренным</button>}
+              <div className="booking-details__secondary">
                 <button type="button" className="gift-action" disabled={pending} onClick={() => onGiftAction('name-booking', gift)}>
                   {gift.ownUnlimitedBooking.title ? 'Изменить название' : 'Указать, что дарю'}
                 </button>
-                {!gift.ownUnlimitedBooking.delivered && <button type="button" className="gift-action gift-action--primary"
-                  disabled={pending} onClick={() => onGiftAction('mark-delivered', gift)}>Отметить подаренным</button>}
-              </>}
-            </>}
+                <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} quietCancel />
+              </div>
+            </> : <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} />}
           </footer>
         </section>
       ) : <div className="board-dialog__body"><form onSubmit={event => {
