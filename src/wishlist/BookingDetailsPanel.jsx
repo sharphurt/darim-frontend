@@ -22,7 +22,7 @@ function BookingTitleEditor({ title, pending, onSave, onCancel }) {
     <input ref={input} id="booking-title-edit" defaultValue={title ?? ''} maxLength={160} readOnly={pending} />
     <div className="booking-details__editor-actions">
       <button type="submit" className="gift-action gift-action--primary" disabled={pending}>Сохранить</button>
-      <button type="button" className="gift-action" disabled={pending} onClick={onCancel}>Отмена</button>
+      <button type="button" className="gift-action booking-details__quiet" disabled={pending} onClick={onCancel}>Отмена</button>
     </div>
   </form>
 }
@@ -30,6 +30,7 @@ function BookingTitleEditor({ title, pending, onSave, onCancel }) {
 export function BookingDetailsPanel({ gift, pending, error, onAction }) {
   const [updated, setUpdated] = useState(null)
   const [editing, setEditing] = useState(false)
+  const [cancelledTitle, setCancelledTitle] = useState(null)
   const editButton = useRef(null)
   const content = useRef(null)
   const returnFocus = useRef(null)
@@ -51,6 +52,7 @@ export function BookingDetailsPanel({ gift, pending, error, onAction }) {
     if (!result) return
     if (action === 'name-booking') stopEditing()
     else returnFocus.current = content
+    if (action === 'cancel') setCancelledTitle(booking.title)
     setUpdated(result)
   }
 
@@ -68,13 +70,28 @@ export function BookingDetailsPanel({ gift, pending, error, onAction }) {
       <GiftBackContent gift={current} modal bookingDetails={{ status, summary }} />
       {error && <p className="board-error" role="alert">{error}</p>}
     </div>
-    {booking && !editing && <footer>
-      {!booking.delivered && <button type="button" className="gift-action gift-action--primary"
+    {!editing && (!booking || booking.delivered) && <footer className="booking-details__result">
+      <div>
+        {booking && <strong>Подарок отмечен подаренным</strong>}
+        <p>{booking ? 'Подарок больше не учитывается в активных бронях.'
+          : 'Можно вернуть бронь с прежним названием.'}</p>
+      </div>
+      <button type="button" className="gift-action booking-details__quiet" disabled={pending}
+        onClick={() => booking ? change('undo-delivery') : change('restore-booking', { bookingTitle: cancelledTitle })}>
+        {booking ? 'Вернуть в забронированные' : 'Вернуть бронь'}
+      </button>
+      {booking && <button type="button" className="gift-action booking-details__quiet" ref={editButton}
+        disabled={pending} onClick={() => setEditing(true)}>
+        {booking.title ? 'Изменить название' : 'Указать, что дарю'}
+      </button>}
+    </footer>}
+    {booking && !booking.delivered && !editing && <footer>
+      <button type="button" className="gift-action gift-action--primary"
         disabled={pending} onClick={() => change('mark-delivered')}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
           strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" /></svg>
         Отметить подаренным
-      </button>}
+      </button>
       <div className="booking-details__secondary">
         <button type="button" className="gift-action" ref={editButton} disabled={pending} onClick={() => setEditing(true)}>
           {booking.title ? 'Изменить название' : 'Указать, что дарю'}

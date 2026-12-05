@@ -223,7 +223,9 @@ export default function App() {
 
   async function changeBooking(gift, action, fields) {
     setDialogError('')
-    const result = await board.actOnGift(gift.id, action, fields)
+    const result = action === 'restore-booking'
+      ? await board.restoreBooking(gift.id, fields.bookingTitle)
+      : await board.actOnGift(gift.id, action, fields)
     if (!result) setDialogError('action')
     return result?.response
   }
