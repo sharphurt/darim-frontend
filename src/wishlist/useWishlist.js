@@ -4,6 +4,7 @@ import { invitationToken } from './companyInvite.js'
 import { useCardArtwork } from './useCardArtwork.js'
 import { miniApp } from '../api/miniSession.js'
 import { variantSelection } from './giftPresentation.js'
+import { resolveNotificationBoard } from './notificationLink.js'
 
 function normalizeShopUrl(url) {
   if (!url || /^[a-z][a-z\d+.-]*:\/\//i.test(url)) return url
@@ -210,6 +211,11 @@ export function useWishlist(archived) {
     pending,
     actionError,
     actOnGift,
+    restoreBooking: (id, bookingTitle) => run(async client => {
+      const destination = await resolveNotificationBoard({ kind: 'gift', id }, client, me)
+      if (destination?.view !== 'board') throw new Error('Желание больше недоступно для бронирования.')
+      return client.act(id, { action: 'reserve', companyId: destination.companyId, bookingTitle })
+    }),
     submitDialog,
     restoreGift: id => run(client => client.restoreGift(id)),
     codeLogin: code => run(client => client.codeLogin(code), true, false),

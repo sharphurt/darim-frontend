@@ -640,9 +640,9 @@
   line-height: 16px;
 }
 .booking-details__summary p { font-size: 17px; line-height: 22px; font-weight: 500; }
-.board-dialog--booking-details .booking-details__editor { gap: 6px; }
+.board-dialog--booking-details .booking-details__editor { gap: 8px; }
 .booking-details__editor label { color: var(--booking-secondary); font-size: 12px; }
-.booking-details__editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.booking-details__editor-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 4px; }
 .board-dialog--booking-details .booking-details__editor-actions .gift-action {
   min-height: 36px;
   padding: 6px 12px;
@@ -650,6 +650,19 @@
   font-size: 14px;
 }
 .board-dialog--booking-details .booking-details__editor-actions .gift-action--primary { background: #d34336; }
+.board-dialog--booking-details .gift-action.booking-details__quiet { background: #eee; color: var(--booking-secondary); }
+.board-dialog--booking-details .gift-action.booking-details__quiet:enabled:hover { background: #e6e6e6; color: var(--booking-ink); }
+.board-dialog--booking-details .gift-details__panel .booking-details__result {
+  border-block-start: 1px solid #f2f2f2;
+  padding-block-start: 16px;
+}
+.booking-details__result strong { font-size: 16px; font-weight: 600; line-height: 22px; }
+.board-dialog--booking-details .booking-details__result p {
+  margin-block-start: 4px;
+  color: var(--booking-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
 .board-dialog--booking-details .gift-details__panel footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
