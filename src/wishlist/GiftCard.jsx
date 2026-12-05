@@ -83,7 +83,7 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
         <path d="M17.5 8C11.149 8 6 12.925 6 19C6 25.075 11.149 30 17.5 30C23.5 30 27.6 25.3 31 19C34.4 12.7 38.5 8 44.5 8C50.851 8 56 12.925 56 19C56 25.075 50.851 30 44.5 30C38.5 30 34.4 25.3 31 19C27.6 12.7 23.5 8 17.5 8Z"
           stroke="currentColor" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span>{gift.ownUnlimitedBooking.delivered ? 'Подарено' : 'Забронировано вами'}</span>
+      <span role="status">{bookingDetails.status}</span>
     </div>}
     {modal && <GiftPhoto gift={gift} className="gift-details__photo" />}
     <header>
@@ -104,10 +104,7 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
     {(comment || !showVariants && !bookingDetails) && <div className={modal ? undefined : 'gift-card__body'}>
       {comment && <p className="gift-card__comment" tabIndex={modal ? undefined : 0} onClick={onCommentClick}>{comment}</p>}
     </div>}
-    {bookingDetails && gift.ownUnlimitedBooking.title && <div className="booking-details__summary">
-      <span>Ваша бронь</span>
-      <p>{gift.ownUnlimitedBooking.title}</p>
-    </div>}
+    {bookingDetails?.summary}
     {gift.selectedVariant && <VariantDetails variant={gift.selectedVariant} selected />}
     {showVariants && <GiftVariants key={gift.variantsVersion} gift={gift} pending={pending}
       renderActions={variantActions ? renderVariantActions : undefined} />}

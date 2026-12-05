@@ -220,6 +220,13 @@ export default function App() {
     setDialogError('')
     setDialog(current => current?.previous ?? null)
   }
+
+  async function changeBooking(gift, action, fields) {
+    setDialogError('')
+    const result = await board.actOnGift(gift.id, action, fields)
+    if (!result) setDialogError('action')
+    return result?.response
+  }
   useMiniApp(Boolean(dialog) && !pending, closeDialog, dialog?.kind !== 'create')
 
   async function submit(form) {
@@ -356,6 +363,7 @@ export default function App() {
         : <BoardDialog key={displayedDialog.kind} dialog={displayedDialog} me={me} company={company} companies={companies} pending={pending}
         ohmywishesApi={board.api} importCompany={view === 'board' && !archived ? company : undefined} onGiftsChanged={board.refresh}
         manageUnlimitedBooking={view === 'giving' && !archived}
+        onBookingAction={changeBooking}
         artworkCatalog={collection.catalog} onRemoveArtwork={removeArtwork}
         onLogout={logout}
         managedCompanies={managedCompanies}
