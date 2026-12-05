@@ -45,12 +45,24 @@ export function formatGiftPrice(gift) {
 export function giftBadge(gift) {
   const state = gift.participation
   if (gift.archived) return ''
+  if (gift.ownUnlimitedBooking?.delivered) return 'Подарено'
+  if (gift.unlimited && state?.isMine) return 'Вы забронировали подарок'
   if (state?.bought) return 'Подарок уже куплен'
   if (state?.isMine) return state.mode === 'split' ? 'Вы участвуете в распиле' : 'Вы забронировали подарок'
   if (state?.mode === 'external') return 'Подарок забронирован в Ohmywishes'
   if (state?.mode === 'split' && (state.open ?? state.taken < state.slots)) return 'Подарок пилится. Присоединяйтесь!'
   if (state && state.mode !== 'free') return 'Подарок уже занят'
   return ''
+}
+
+const bookingPlural = new Intl.PluralRules('ru')
+
+export function unlimitedBookingCount(gift) {
+  const count = gift.unlimitedBookings?.activeCount
+  if (!count) return ''
+  const plural = bookingPlural.select(count)
+  if (plural === 'one') return `Забронировал ${count} человек`
+  return `Забронировали ${count} ${plural === 'few' ? 'человека' : 'человек'}`
 }
 
 export function groupGifts(gifts) {

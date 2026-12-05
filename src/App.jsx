@@ -355,6 +355,7 @@ export default function App() {
         ? <AccountTools key={displayedDialog.kind} kind={displayedDialog.kind} api={board.api} companies={companies} onClose={closeDialog} />
         : <BoardDialog key={displayedDialog.kind} dialog={displayedDialog} me={me} company={company} companies={companies} pending={pending}
         ohmywishesApi={board.api} importCompany={view === 'board' && !archived ? company : undefined} onGiftsChanged={board.refresh}
+        manageUnlimitedBooking={view === 'giving' && !archived}
         artworkCatalog={collection.catalog} onRemoveArtwork={removeArtwork}
         onLogout={logout}
         managedCompanies={managedCompanies}

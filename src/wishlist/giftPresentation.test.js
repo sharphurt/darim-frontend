@@ -1,6 +1,15 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
-import { formatGiftPrice, formatPrice, matchesGiftBudget, variantSelection } from './giftPresentation.js'
+import { formatGiftPrice, formatPrice, matchesGiftBudget, unlimitedBookingCount, variantSelection } from './giftPresentation.js'
+
+test('active unlimited booking count hides zero and uses Russian plural forms', () => {
+  assert.equal(unlimitedBookingCount({}), '')
+  assert.equal(unlimitedBookingCount({ unlimitedBookings: { activeCount: 0 } }), '')
+  for (const [activeCount, label] of [[1, 'Забронировал 1 человек'], [3, 'Забронировали 3 человека'],
+    [5, 'Забронировали 5 человек'], [11, 'Забронировали 11 человек'], [21, 'Забронировал 21 человек']]) {
+    assert.equal(unlimitedBookingCount({ unlimitedBookings: { activeCount } }), label)
+  }
+})
 
 const mouse = { details: { price: null }, variants: [{ price: 8900 }, { price: null }, { price: 3500 }] }
 

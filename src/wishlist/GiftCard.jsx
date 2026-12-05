@@ -6,6 +6,7 @@ import { GiftVariants, VariantDetails } from './GiftVariants.jsx'
 import { SplitProgress } from './GiftSplit.jsx'
 import { GiftPhoto } from './GiftPhoto.jsx'
 import { usePrivateImage } from '../api/usePrivateImage.js'
+import { UnlimitedBookingCount, UnlimitedGiftMark } from './UnlimitedBooking.jsx'
 
 export function GiftActions({ gift, canSplit, onAction, pending }) {
   const state = gift.participation
@@ -18,7 +19,7 @@ export function GiftActions({ gift, canSplit, onAction, pending }) {
   )
 
   if (state?.mode === 'split' && state.isMine) return action('split-details', 'Участники и детали', true)
-  if (!state || state.bought || gift.archived) return null
+  if (!state || state.bought || gift.archived || gift.ownUnlimitedBooking?.delivered) return null
   if (state.mode === 'free' && gift.variants?.length) return null
   if (state.mode === 'free') return <>{canSplit && !gift.unlimited && action('split', 'Распилить')}{action('reserve', 'Хочу подарить!', true)}</>
   if (state.isMine) {
@@ -79,7 +80,10 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
   return <>
     {modal && <GiftPhoto gift={gift} className="gift-details__photo" />}
     <header>
-      <Heading id={modal ? 'dialog-title' : undefined} className={canDelete ? 'gift-title--deletable' : undefined}>{title}</Heading>
+      <Heading id={modal ? 'dialog-title' : undefined} className={canDelete ? 'gift-title--deletable' : undefined}>{title}<UnlimitedGiftMark gift={gift} /></Heading>
+      <UnlimitedBookingCount gift={gift} />
+      {gift.ownUnlimitedBooking?.title && <p>{gift.ownUnlimitedBooking.title}</p>}
+      {gift.ownUnlimitedBooking?.delivered && <p>Подарено</p>}
       {deleteButton}
       <div className="gift-card__meta">
         {formattedPrice && <p>{formattedPrice}</p>}
@@ -209,7 +213,8 @@ export function GiftCard({ gift, viewerId, openDetails, canSplit, onAction, pend
     {showPhoto && <img className="gift-card__photo" src={photo} alt="" loading="lazy" referrerPolicy="no-referrer"
       onError={() => setFailedPhoto(photo)} />}
     <div className="gift-card__summary">
-      <h3>{title}</h3>
+      <h3>{title}<UnlimitedGiftMark gift={gift} /></h3>
+      <UnlimitedBookingCount gift={gift} />
       {own && gift.fromOhmywishes && <span className="gift-card__source">Из Ohmywishes</span>}
       {price && <p>{price}</p>}
     </div>
