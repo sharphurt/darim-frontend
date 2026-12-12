@@ -42,6 +42,15 @@ export function OwnerGiftActions({ gift, pending, onAction }) {
   </>
 }
 
+export function VariantActions({ gift, variant, pending, canSplit, onAction }) {
+  return <>
+    <button type="button" className="gift-action gift-action--primary" disabled={pending}
+      onClick={() => onAction(gift, 'reserve', variant.id)}>Подарить этот вариант</button>
+    {canSplit && <button type="button" className="gift-action" disabled={pending}
+      onClick={() => onAction(gift, 'split', variant.id)}>Распилить этот вариант</button>}
+  </>
+}
+
 export function GiftBackContent({ gift, own, canSplit, pending, onAction, onCommentClick, modal = false, deck, bookingDetails }) {
   const { title, comment, url } = gift.details
   const formattedPrice = formatGiftPrice(gift)
@@ -51,10 +60,7 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
   const showVariants = gift.variants?.length > 0 && (own || !gift.selectedVariant)
   const variantActions = showVariants && !own && !gift.archived && gift.participation?.mode === 'free'
   const renderVariantActions = variant => <div className={deck ? 'gift-card__actions' : 'variant-deck__actions'}>
-    <button type="button" className="gift-action gift-action--primary" disabled={pending}
-      onClick={() => onAction(gift, 'reserve', variant.id)}>Подарить этот вариант</button>
-    {canSplit && <button type="button" className="gift-action" disabled={pending}
-      onClick={() => onAction(gift, 'split', variant.id)}>Распилить этот вариант</button>}
+    <VariantActions gift={gift} variant={variant} pending={pending} canSplit={canSplit} onAction={onAction} />
   </div>
   const deleteButton = canDelete && <button type="button" className="gift-delete" aria-label="Удалить желание"
     title="Удалить желание" aria-haspopup="dialog" disabled={pending} onClick={() => onAction(gift, 'delete-gift')}>
@@ -85,6 +91,7 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
       </svg>
       <span role="status">{bookingDetails.status}</span>
     </div>}
+    {modal && showVariants && formattedPrice && <span className="variant-price-range">{formattedPrice}</span>}
     {modal && <GiftPhoto gift={gift} className="gift-details__photo" />}
     <header>
       <Heading id={modal ? 'dialog-title' : undefined} className={canDelete ? 'gift-title--deletable' : undefined}>{title}{!bookingDetails && <UnlimitedGiftMark gift={gift} />}</Heading>
@@ -92,8 +99,8 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
       {!bookingDetails && gift.ownUnlimitedBooking?.title && <p>{gift.ownUnlimitedBooking.title}</p>}
       {!bookingDetails && gift.ownUnlimitedBooking?.delivered && <p>Подарено</p>}
       {deleteButton}
-      {(!bookingDetails || formattedPrice || link) && <div className="gift-card__meta">
-        {formattedPrice && <p>{formattedPrice}</p>}
+      {(link || !(modal && showVariants) && (!bookingDetails || formattedPrice)) && <div className="gift-card__meta">
+        {formattedPrice && !(modal && showVariants) && <p>{formattedPrice}</p>}
         {link && <a href={link} target="_blank" rel="noreferrer">
           Где купить <span className="gift-card__shop-arrow" aria-hidden="true" />
         </a>}
@@ -106,7 +113,7 @@ export function GiftBackContent({ gift, own, canSplit, pending, onAction, onComm
     </div>}
     {bookingDetails?.summary}
     {gift.selectedVariant && <VariantDetails variant={gift.selectedVariant} selected />}
-    {showVariants && <GiftVariants key={gift.variantsVersion} gift={gift} pending={pending}
+    {showVariants && !modal && <GiftVariants key={gift.variantsVersion} gift={gift} pending={pending}
       renderActions={variantActions ? renderVariantActions : undefined} />}
     {own && !modal && <div className="gift-card__actions">
       <OwnerGiftActions gift={gift} pending={pending} onAction={onAction} />
