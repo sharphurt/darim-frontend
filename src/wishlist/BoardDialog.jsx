@@ -1,5 +1,6 @@
+import { DialogShell } from './DialogShell.jsx'
 import { GiftVariants, VariantDetails } from './GiftVariants.jsx'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CompanyFields, GiftEditorFields } from './GiftEditorFields.jsx'
 import { GiftActions, GiftBackContent, OwnerGiftActions } from './GiftCard.jsx'
 import { SplitDetails, SplitFields } from './GiftSplit.jsx'
@@ -61,7 +62,6 @@ export function BoardDialog(props) {
 }
 
 function StandardBoardDialog({ dialog, me, company, companies, managedCompanies, onCompanyAction, pending, error, onClose, onSubmit, onLogout, onGiftAction, onCardAction, canSplit, artworkCatalog, onRemoveArtwork, ohmywishesApi, importCompany, onGiftsChanged, manageUnlimitedBooking, onBookingAction }) {
-  const ref = useRef(null)
   const { kind, gift, link, managedCompany } = dialog
   const unlimitedReserve = kind === 'reserve' && gift.unlimited
   const bookingGiftId = unlimitedReserve ? gift.id : null
@@ -81,11 +81,6 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
     return () => controller.abort()
   }, [bookingGiftId, companyId, ohmywishesApi, bookingRetry])
 
-  useEffect(() => {
-    const element = ref.current
-    element.showModal()
-    return () => element.close()
-  }, [])
 
   const edit = kind === 'edit'
   const visibilityOnly = kind === 'edit' && gift.fromOhmywishes
@@ -111,28 +106,23 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
     : kind === 'delete-gift' ? 'Удалить'
     : kind === 'delete-company' ? 'Удалить компанию'
     : kind === 'invite-company' ? 'Создать ссылку'
-    : unlimitedReserve ? 'Забронировать'
+    : kind === 'reserve' ? 'Забронировать'
+    : kind === 'create-company' ? 'Создать компанию'
+    : kind === 'join-company' ? 'Вступить'
+    : splitCancel ? 'Выйти из распила'
     : editArtwork ? 'Загрузить'
-    : edit || kind === 'profile' ? 'Сохранить' : 'Подтвердить'
+    : edit || kind === 'profile' ? 'Сохранить' : actionLabels[kind] ?? 'Подтвердить'
   const state = gift?.participation
   const canManageSplit = splitDetails && gift && !gift.archived && !state.bought
-  const dialogStyle = edit && !visibilityOnly ? ' board-dialog--gift' : editArtwork ? ' board-dialog--artwork'
-    : kind === 'archive' ? ' board-dialog--archive'
-    : kind === 'delete-gift' ? ' board-dialog--delete-gift'
-    : kind === 'transfer' ? ' board-dialog--transfer'
-    : splitDetails ? ' board-dialog--split board-dialog--split-details'
-    : kind === 'split' ? ' board-dialog--split'
-    : bookingDetails ? ' board-dialog--gift-details board-dialog--booking-details'
-    : giftDetails ? ' board-dialog--gift-details' : ''
+  const dialogStyle = edit && !visibilityOnly ? 'board-dialog--gift' : editArtwork ? 'board-dialog--artwork'
+    : splitDetails ? 'board-dialog--split board-dialog--split-details'
+    : kind === 'split' ? 'board-dialog--split'
+    : bookingDetails ? 'board-dialog--gift-details board-dialog--booking-details'
+    : giftDetails ? 'board-dialog--gift-details' : ''
 
   return (
-    <dialog ref={ref} className={`board-dialog${dialogStyle}`}
-      aria-labelledby="dialog-title" onClick={event => {
-      if (giftDetails && !pending && event.target === event.currentTarget) onClose()
-    }} onCancel={event => {
-      event.preventDefault()
-      if (!pending) onClose()
-    }}>
+    <DialogShell className={dialogStyle} labelledBy="dialog-title" busy={pending}
+      onClose={onClose} dismissOnBackdrop={giftDetails}>
       {bookingDetails ? <BookingDetailsPanel gift={gift} pending={pending} error={error} onAction={onBookingAction} />
       : giftDetails ? (
         <section className="gift-details__panel">
@@ -140,7 +130,7 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
             <GiftBackContent gift={gift} own={own} canSplit={canSplit} pending={pending} onAction={onCardAction} modal />
             {error && <p className="board-error" role="alert">{error}</p>}
           </div>
-          <footer>
+          <footer className="dialog-actions">
             {own ? <div className="gift-card__actions">
               <OwnerGiftActions gift={gift} pending={pending} onAction={onCardAction} />
             </div> : <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} />}
@@ -153,7 +143,7 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
       }}>
         <h2 id="dialog-title">{title}</h2>
         {visibilityOnly && <>
-          <p>{gift.details.title}</p>
+          <p className="dialog-summary">{gift.details.title}</p>
           <CompanyFields gift={gift} companies={companies} />
         </>}
         {edit && !visibilityOnly && <GiftEditorFields gift={gift} company={company} companies={companies} pending={pending} />}
@@ -172,7 +162,7 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
             </div>
           </li>)}
         </ul>}
-        {managedCompany && <p>{managedCompany.name}</p>}
+        {managedCompany && <p className="dialog-summary">{managedCompany.name}</p>}
         {kind === 'delete-company' && <p>Доска компании и её ссылки станут недоступны всем участникам. Личные желания и существующие бронирования сохранятся.</p>}
         {kind === 'join-company' && <label>Ссылка или код приглашения
           <input name="token" defaultValue={dialog.token} autoComplete="off" required />
@@ -186,7 +176,7 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
           <label>Имя<input name="name" required defaultValue={me.user.name} /></label>
           <label>Контакт для участников распила<input name="contact" defaultValue={me.user.contact} /></label>
         </>}
-        {!edit && !splitDetails && kind !== 'split' && gift && <p>{gift.details.title}<UnlimitedGiftMark gift={gift} /></p>}
+        {!edit && !splitDetails && kind !== 'split' && gift && <p className="dialog-summary">{gift.details.title}<UnlimitedGiftMark gift={gift} /></p>}
         {unlimitedReserve && !unavailable && <>
           {bookingLoad?.gift && <UnlimitedBookingList gift={bookingLoad.gift} />}
           {bookingLoad?.failed && <>
@@ -215,7 +205,7 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
         </select></label>}
         {splitDetails && (gift ? <SplitDetails gift={gift} /> : <p>Этот распил больше недоступен.</p>)}
         {error && <p className="board-error" role="alert">{error}</p>}
-        <footer>
+        <footer className="dialog-actions">
           {splitDetails ? <>
             {canManageSplit && <button type="button" className="gift-action" disabled={pending}
               onClick={() => onGiftAction('leave', gift)}>
@@ -229,9 +219,9 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
               className="gift-action gift-action--primary" disabled={pending} onClick={() => onGiftAction('buy', gift)}>
               Отметить купленным
             </button>}
-          </> : link || manageCompanies ? <button type="button" className="gift-action gift-action--primary board-dialog__dismiss"
+          </> : link || manageCompanies ? <button type="button" className="gift-action gift-action--primary"
             onClick={onClose}>{link ? 'Готово' : 'Закрыть'}</button> : <>
-            {kind !== 'split' && kind !== 'profile' && <button type="button" className="gift-action board-dialog__dismiss" disabled={pending}
+            {kind !== 'split' && kind !== 'profile' && <button type="button" className="gift-action" disabled={pending}
               onClick={onClose}>{editArtwork ? 'Закрыть' : 'Отмена'}</button>}
             <button type="submit" className="gift-action gift-action--primary" disabled={pending || unavailable || waitingForBookings}>
               {pending ? (kind === 'delete-gift' ? 'Удаляем…' : 'Сохраняем…') : confirm}
@@ -247,7 +237,7 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
         </footer>
       </>}
       </div>}
-      {kind !== 'transfer' && <DialogClose disabled={pending} onClose={onClose} />}
-    </dialog>
+      <DialogClose disabled={pending} onClose={onClose} />
+    </DialogShell>
   )
 }

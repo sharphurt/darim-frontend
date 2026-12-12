@@ -12,6 +12,7 @@ import { pendingNotificationLink, clearNotificationLink, resolveNotificationBoar
 import { useWishlist } from './wishlist/useWishlist.js'
 import { useMiniApp } from './wishlist/useMiniApp.js'
 import './wishlist/board.css'
+import './wishlist/dialog.css'
 
 const demoNames = ['Юлия', 'Макс', 'Аня', 'Саша']
 const emptyGifts = []
