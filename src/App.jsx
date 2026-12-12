@@ -197,7 +197,11 @@ export default function App() {
     const next = kind === 'split-details' ? { kind, gift, splitSnapshot: data }
       : { kind, gift, managedCompany, initialVariantId, initialVariantsVersion: gift?.variantsVersion,
         token: kind === 'join-company' ? inviteToken : undefined }
-    setDialog(current => ({ ...next, previous: replace ? undefined : current }))
+    setDialog(current => {
+      const previous = current?.kind === 'gift-details' && initialVariantId
+        ? { ...current, initialVariantId } : current
+      return { ...next, previous: replace ? undefined : previous }
+    })
     if (kind === 'split-details') board.refresh()
   }
 

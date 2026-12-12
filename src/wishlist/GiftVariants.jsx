@@ -1,6 +1,40 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { formatPrice, safeLink } from './giftPresentation.js'
 
+export function VariantPicker({ gift, selected, onSelect, pending }) {
+  const current = useRef(null)
+  const previous = useRef(selected.id)
+  useEffect(() => {
+    if (previous.current === selected.id) return
+    previous.current = selected.id
+    current.current?.scrollIntoView({ block: 'nearest' })
+  }, [selected.id])
+
+  return <fieldset className="variant-picker" disabled={pending}>
+    <legend>Выберите вариант</legend>
+    <input type="hidden" name="variantsVersion" value={gift.variantsVersion} />
+    {gift.variants.map(item => {
+      const active = item.id === selected.id
+      const link = safeLink(item.url)
+      return <div key={item.id} ref={active ? current : null} className="variant-option">
+        <label>
+          <input type="radio" name="variantId" value={item.id} checked={active}
+            onChange={() => onSelect(item.id)} />
+          <span className="variant-option__heading">
+            <span>{item.title}</span>
+            <span>{formatPrice(item.price) || 'Цена не указана'}</span>
+          </span>
+        </label>
+        {active && (item.description || link) && <div className="variant-option__details">
+          {item.description && <p>{item.description}</p>}
+          {link && <a href={link} target="_blank" rel="noopener noreferrer"
+            aria-label={`Где купить: ${item.title}, новая вкладка`}>Где купить ↗</a>}
+        </div>}
+      </div>
+    })}
+  </fieldset>
+}
+
 export function VariantDetails({ variant, selected = false, card = false, canDelete = false }) {
   const link = safeLink(variant.url)
   if (card) return <header>

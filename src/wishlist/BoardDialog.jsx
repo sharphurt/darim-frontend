@@ -1,8 +1,8 @@
 import { DialogShell } from './DialogShell.jsx'
-import { GiftVariants, VariantDetails } from './GiftVariants.jsx'
+import { VariantPicker, VariantDetails } from './GiftVariants.jsx'
 import { useEffect, useState } from 'react'
 import { CompanyFields, GiftEditorFields } from './GiftEditorFields.jsx'
-import { GiftActions, GiftBackContent, OwnerGiftActions } from './GiftCard.jsx'
+import { VariantActions, GiftActions, GiftBackContent, OwnerGiftActions } from './GiftCard.jsx'
 import { SplitDetails, SplitFields } from './GiftSplit.jsx'
 import { artworkCategoryNames } from './cardArtwork.js'
 import { OhmywishesSettings } from './OhmywishesSettings.jsx'
@@ -87,6 +87,10 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
   const giftDetails = kind === 'gift-details'
   const bookingDetails = giftDetails && manageUnlimitedBooking && gift.ownUnlimitedBooking && !gift.archived
   const own = gift?.owner.id === me.user.id
+  const [variantId, setVariantId] = useState(dialog.initialVariantId)
+  const variant = gift?.variants?.find(item => item.id === variantId) ?? gift?.variants?.[0]
+  const showPicker = variant && (own || !gift.selectedVariant)
+  const picker = variant && <VariantPicker gift={gift} selected={variant} onSelect={setVariantId} pending={pending} />
   const splitDetails = kind === 'split-details'
   const editArtwork = kind === 'card-artwork'
   const manageCompanies = kind === 'manage-companies'
@@ -128,17 +132,19 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
         <section className="gift-details__panel">
           <div className="gift-details__content" tabIndex={0}>
             <GiftBackContent gift={gift} own={own} canSplit={canSplit} pending={pending} onAction={onCardAction} modal />
+            {showPicker && picker}
             {error && <p className="board-error" role="alert">{error}</p>}
           </div>
           <footer className="dialog-actions">
             {own ? <div className="gift-card__actions">
               <OwnerGiftActions gift={gift} pending={pending} onAction={onCardAction} />
-            </div> : <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} />}
+            </div> : showPicker && !gift.archived && state?.mode === 'free' ?
+              <VariantActions gift={gift} variant={variant} canSplit={canSplit} pending={pending} onAction={onCardAction} />
+              : <GiftActions gift={gift} canSplit={canSplit} pending={pending} onAction={onCardAction} />}
           </footer>
         </section>
       ) : <div className="board-dialog__body"><form onSubmit={event => {
         event.preventDefault()
-        if (event.currentTarget.querySelector('[data-deck-busy="true"]')) return
         if (!pending && !link && !splitDetails && !manageCompanies && !unavailable && !waitingForBookings) onSubmit(new FormData(event.currentTarget))
       }}>
         <h2 id="dialog-title">{title}</h2>
@@ -196,7 +202,7 @@ function StandardBoardDialog({ dialog, me, company, companies, managedCompanies,
           <input type="hidden" name="variantId" value={confirmedVariant.id} />
           <input type="hidden" name="variantsVersion" value={gift.variantsVersion} />
           <VariantDetails variant={confirmedVariant} />
-        </> : <GiftVariants key={gift.variantsVersion} gift={gift} choose pending={pending} />)}
+        </> : picker)}
         {unavailable && !error && <p role="status">Желание больше недоступно для бронирования.</p>}
         {(kind === 'leave' || splitCancel) && <p>Остальные участники сохранят свои доли. Если вы координатор, роль перейдёт первому вступившему из оставшихся. При выходе последнего участника бронь снимется.</p>}
         {kind === 'close-split' && <p>Новые участники больше не смогут вступить. Доли будут рассчитаны на {state.taken} человек. Если кто-то выйдет до покупки, сбор откроется снова.</p>}
