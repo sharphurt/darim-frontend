@@ -23,3 +23,7 @@ react-transition-mobile.png
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright output
+/test-results/
+/playwright-report/
