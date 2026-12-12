@@ -194,12 +194,23 @@
   border-color: var(--dialog-action);
 }
 .variant-option:has(:checked) .variant-option__heading span:last-child { color: #b4382d; }
+.variant-option__reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+}
+.variant-option__reveal[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
 .variant-option__details {
-  margin: -6px 14px 12px 44px;
+  min-height: 0;
+  margin-inline: 44px 14px;
   font-size: 13px;
   line-height: 19px;
   color: var(--dialog-secondary);
 }
+.variant-option__details::after { content: ''; display: block; height: 10px; }
 .variant-option__details p { white-space: pre-wrap; }
 .variant-option__details a {
   display: inline-flex;
@@ -216,4 +227,38 @@
 @media (max-width: 480px) {
   .board-dialog .variant-option label { padding-inline: 10px; }
   .variant-option__details { margin-inline: 40px 10px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board-dialog {
+    --dialog-ease: cubic-bezier(.22, .8, .32, 1);
+  }
+  .board-dialog .booking-details__editor,
+  .board-dialog .booking-details__result,
+  .board-dialog .dialog-warning,
+  .board-dialog[open] > :is(.gift-details__panel, .board-dialog__body, .gift-drafts-dialog__layout) {
+    animation: dialog-enter 190ms var(--dialog-ease);
+  }
+  .variant-option__reveal {
+    transition: grid-template-rows 260ms cubic-bezier(.35, 0, .25, 1), opacity 180ms ease;
+  }
+  .variant-option__reveal[inert] { transition-duration: 260ms, 110ms; }
+  .variant-option {
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+  .variant-option__heading span:last-child { transition: color 180ms ease; }
+  .variant-option input { transition: scale 160ms var(--dialog-ease); }
+  .variant-option label:active input { scale: .85; }
+  .board-dialog :is(.gift-action, .board-dialog__close) {
+    transition: background-color 160ms, color 160ms, opacity 140ms, scale 180ms var(--dialog-ease);
+  }
+  .board-dialog :is(.gift-action, .board-dialog__close):enabled:active {
+    scale: .975;
+    transition-duration: 75ms;
+  }
+}
+
+@keyframes dialog-enter {
+  from { opacity: .35; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
 }
