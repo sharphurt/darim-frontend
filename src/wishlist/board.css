@@ -307,13 +307,12 @@
 .gift-card__front--text .gift-card__summary { margin-block-start: 0; }
 .gift-card__summary:has(+ :is(.gift-card__badge, .split-progress)) { padding-block-end: 2cqw; }
 .gift-card h3, .gift-card p { margin: 0; overflow-wrap: anywhere; }
-.gift-card h3, .board-dialog h2 {
+.gift-card h3 {
   font-size: var(--ui-primary-size);
   font-weight: 700;
-  line-height: calc(31 / 24);
+  line-height: 1.12;
   letter-spacing: var(--ui-tracking);
 }
-.gift-card h3 { line-height: 1.12; }
 .gift-card__summary p { margin-block-start: var(--gift-card-price-gap); }
 .gift-card .gift-card__badge {
   margin-block-start: auto;
@@ -478,21 +477,7 @@
 }
 .board-error { color: #981e17; }
 .demo-logins { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.board-dialog {
-  --dialog-close-size: 44px;
-  --dialog-close-gap: 16px;
-  --dialog-viewport-gap: 24px;
-  --dialog-padding: 24px;
-  width: min(calc(100% - 24px), 480px);
-  max-height: calc(100dvh - var(--dialog-viewport-gap));
-  border: 0;
-  border-radius: 24px;
-  padding: var(--dialog-padding);
-  background: var(--surface);
-}
 .board-dialog--gift-details {
-  --gift-dialog-padding-block: 24px;
-  --gift-dialog-padding-inline: 24px;
   container-type: inline-size;
   overflow-wrap: anywhere;
   padding: 0;
@@ -501,9 +486,8 @@
 .gift-details__panel {
   display: flex;
   flex-direction: column;
-  min-height: 50dvh;
-  max-height: calc(100dvh - var(--dialog-viewport-gap) - var(--dialog-close-size) - var(--dialog-close-gap));
-  border-radius: 24px;
+  max-height: calc(100dvh - var(--dialog-viewport-gap));
+  border-radius: inherit;
   background: var(--surface);
   overflow: hidden;
 }
@@ -513,17 +497,17 @@
   flex: 1 1 auto;
   min-block-size: 0;
   gap: 14px;
-  padding: var(--gift-dialog-padding-block) var(--gift-dialog-padding-inline);
+  padding: var(--dialog-padding);
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }
-.gift-details__content:focus-visible { outline-offset: -3px; }
-.gift-details__panel .gift-delete { inset-block-start: 12px; inset-inline-end: 12px; }
-.gift-details__panel .gift-title--deletable { padding-inline-end: 44px; }
+.gift-details__content:focus-visible { outline-offset: -3px; border-radius: 12px; }
+.gift-details__panel .gift-delete { inset-block-start: calc(var(--dialog-padding) - 8px); inset-inline-end: calc(var(--dialog-padding) + 36px); }
+.board-dialog .gift-details__panel .gift-title--deletable { padding-inline-end: 84px; }
 .gift-details__photo { display: block; width: 100%; height: min(280px, 30dvh); border-radius: 16px; background: var(--page-background); object-fit: contain; }
 .board-dialog .gift-details__panel footer {
   flex: none;
-  padding: 0 var(--gift-dialog-padding-inline) var(--gift-dialog-padding-block);
+  padding: 0 var(--dialog-padding) var(--dialog-padding);
 }
 .board-dialog .gift-details__panel footer:empty { display: none; }
 .unlimited-gift-mark {
@@ -534,55 +518,7 @@
 }
 .unlimited-booking-count { margin: 0; font-size: .8rem; }
 .unlimited-booking-list { margin-block: .25rem 0; padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
-.board-dialog__close {
-  display: none;
-  place-items: center;
-  width: var(--dialog-close-size);
-  height: var(--dialog-close-size);
-  margin: var(--dialog-close-gap) auto 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--surface);
-  color: inherit;
-  cursor: pointer;
-}
-.board-dialog--gift-details .board-dialog__close { display: grid; }
-.board-dialog__close:focus-visible { outline-offset: -4px; }
-@media (min-width: 761px) {
-  .board-dialog__close {
-    display: grid;
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 1;
-    margin: 0;
-  }
-  .board-dialog h2 { padding-inline-end: var(--dialog-close-size); }
-  .gift-details__panel .gift-delete { inset-inline-end: calc(12px + var(--dialog-close-size)); }
-  .board-dialog .gift-details__panel .gift-title--deletable { padding-inline-end: calc(44px + var(--dialog-close-size)); }
-  .gift-details__panel { max-height: calc(100dvh - var(--dialog-viewport-gap)); }
-}
 .board-dialog--gift-details .gift-card__meta { margin-block-start: 8px; }
-.board-dialog::backdrop { background: #1116; }
-.board-dialog--booking-details {
-  --gift-dialog-padding-block: 28px;
-  --gift-dialog-padding-inline: 28px;
-  --booking-ink: #292a26;
-  --booking-secondary: #666;
-  --booking-surface: #f7f7f7;
-  --booking-coral: #f45b4d;
-  width: min(calc(100% - 32px), 440px);
-  color: var(--booking-ink);
-  border-radius: 16px;
-  box-shadow: 0 18px 45px rgb(38 42 37 / 20%);
-}
-.board-dialog--booking-details .gift-details__panel {
-  min-height: 0;
-  max-height: calc(100dvh - var(--dialog-viewport-gap));
-  border-radius: inherit;
-  background: #fff;
-}
 .board-dialog--booking-details .gift-details__content { gap: 0; padding-block-end: 20px; }
 .booking-details__status {
   display: flex;
@@ -609,39 +545,25 @@
   inline-size: 6px;
   block-size: 6px;
   border-radius: 50%;
-  background: var(--booking-coral);
-}
-.board-dialog--booking-details h2 {
-  margin-block: 0 10px;
-  padding: 0;
-  font-size: 24px;
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -.5px;
-}
-.board-dialog--booking-details .gift-card__comment {
-  margin-block-end: 16px;
-  color: var(--booking-secondary);
-  font-size: 15px;
-  line-height: 22px;
+  background: var(--dialog-coral);
 }
 .board-dialog--booking-details .gift-card__meta,
 .board-dialog--booking-details .gift-details__photo { margin-block: 0 14px; }
 .booking-details__summary {
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--booking-surface);
+  background: var(--dialog-surface);
 }
 .booking-details__summary span {
   display: block;
   margin-block-end: 2px;
-  color: var(--booking-secondary);
+  color: var(--dialog-secondary);
   font-size: 12px;
   line-height: 16px;
 }
 .booking-details__summary p { font-size: 17px; line-height: 22px; font-weight: 500; }
 .board-dialog--booking-details .booking-details__editor { gap: 8px; }
-.booking-details__editor label { color: var(--booking-secondary); font-size: 12px; }
+.booking-details__editor label { color: var(--dialog-secondary); font-size: 12px; }
 .booking-details__editor-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 4px; }
 .board-dialog--booking-details .booking-details__editor-actions .gift-action {
   min-height: 36px;
@@ -649,9 +571,9 @@
   border-radius: 7px;
   font-size: 14px;
 }
-.board-dialog--booking-details .booking-details__editor-actions .gift-action--primary { background: #d34336; }
-.board-dialog--booking-details .gift-action.booking-details__quiet { background: #eee; color: var(--booking-secondary); }
-.board-dialog--booking-details .gift-action.booking-details__quiet:enabled:hover { background: #e6e6e6; color: var(--booking-ink); }
+.board-dialog--booking-details .booking-details__editor-actions .gift-action--primary { background: var(--dialog-action); }
+.board-dialog--booking-details .gift-action.booking-details__quiet { background: #eee; color: var(--dialog-secondary); }
+.board-dialog--booking-details .gift-action.booking-details__quiet:enabled:hover { background: #e6e6e6; color: var(--dialog-ink); }
 .board-dialog--booking-details .gift-details__panel .booking-details__result {
   border-block-start: 1px solid #f2f2f2;
   padding-block-start: 16px;
@@ -659,7 +581,7 @@
 .booking-details__result strong { font-size: 16px; font-weight: 600; line-height: 22px; }
 .board-dialog--booking-details .booking-details__result p {
   margin-block-start: 4px;
-  color: var(--booking-secondary);
+  color: var(--dialog-secondary);
   font-size: 14px;
   line-height: 20px;
 }
@@ -669,92 +591,27 @@
   gap: 10px;
   padding-block-end: 26px;
 }
-.board-dialog--booking-details footer .gift-action {
-  border-radius: 7px;
-  font-weight: 500;
-  letter-spacing: -.2px;
-}
-.board-dialog--booking-details footer .gift-action--primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 16px;
-  background: #d34336;
-  font-size: 16px;
-  line-height: 22px;
-}
-.board-dialog--booking-details footer .gift-action--primary:enabled:hover { background: #c53a2f; }
 .booking-details__secondary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
   gap: 10px;
 }
-.board-dialog--booking-details .booking-details__secondary .gift-action {
-  min-height: 40px;
-  padding: 8px 12px;
-  background: var(--booking-surface);
-  color: var(--booking-secondary);
-  font-size: 14px;
-  line-height: 20px;
-}
-.board-dialog--booking-details .booking-details__secondary .gift-action:enabled:hover {
-  background: #eee;
-  color: var(--booking-ink);
-}
-.board-dialog--booking-details .board-dialog__close {
-  position: absolute;
-  inset: 22px 20px auto auto;
-  width: 36px;
-  height: 36px;
-  margin: 0;
-  border-radius: 8px;
-  color: var(--booking-secondary);
-}
-.board-dialog--booking-details .board-dialog__close svg { width: 20px; height: 20px; }
-.board-dialog--booking-details .board-dialog__close:enabled:hover { background: var(--booking-surface); }
 @media (max-width: 480px) {
-  .board-dialog--booking-details { --gift-dialog-padding-block: 22px; --gift-dialog-padding-inline: 20px; }
-  .board-dialog--booking-details .board-dialog__close { inset: 16px 12px auto auto; }
-  .board-dialog--booking-details h2 { font-size: 21px; line-height: 26px; }
-  .board-dialog--booking-details .gift-card__comment { font-size: 14px; line-height: 20px; }
   .board-dialog--booking-details .gift-details__panel footer { padding-block-end: 20px; }
   .booking-details__secondary { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .booking-details__summary p { font-size: 16px; }
 }
-.board-dialog--create {
-  transition-property: opacity, translate;
-  transition-duration: var(--control-duration);
-}
-.board-dialog--create::backdrop { transition: opacity var(--control-duration); }
-.board-dialog--create[data-closing="true"] { opacity: 0; translate: 0 6px; }
-.board-dialog--create[data-closing="true"]::backdrop { opacity: 0; }
-@starting-style {
-  .board-dialog--create[open] { opacity: 0; translate: 0 6px; }
-  .board-dialog--create[open]::backdrop { opacity: 0; }
-}
-.board-dialog form, .board-dialog label { display: grid; gap: 8px; }
-.board-dialog form { gap: 14px; }
 .ohmywishes-settings {
   display: grid;
   gap: 12px;
   margin-block-start: 18px;
   padding-block-start: 16px;
-  border-block-start: 1px solid currentColor;
+  border-block-start: 1px solid #e6e6e6;
 }
 .ohmywishes-settings h3 { margin: 0; }
-.ohmywishes-settings .gift-action { justify-self: start; }
-.ohmywishes-settings__actions { display: flex; gap: 8px; }
-.ohmywishes-disconnect { display: grid; gap: 16px; }
-.board-dialog h2, .board-dialog p { margin: 0; }
-.board-dialog input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), .board-dialog textarea, .board-dialog--artwork select, .ohmywishes-settings select {
-  width: 100%;
-  border: 1px solid #cbced3;
-  border-radius: 8px;
-  padding: 8px 10px;
-}
-.board-dialog .dialog-check { display: flex; align-items: center; }
+.ohmywishes-settings > .gift-action { justify-self: start; }
+.ohmywishes-settings__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.draft-warning { display: grid; gap: 16px; }
 .dialog-check input { transition: scale var(--control-duration); }
 @media (prefers-reduced-motion: no-preference) {
   .dialog-check:active input:enabled { scale: .88; }
@@ -773,32 +630,9 @@
 }
 .card-artwork-list li { display: grid; justify-items: center; }
 .card-artwork-list img { border-radius: 8px; object-fit: cover; }
-.board-dialog footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
-.board-dialog .board-dialog__profile-footer { justify-content: flex-start; margin-block-start: 16px; }
-.board-dialog__logout { background: #ffebeb; color: #b4232b; }
-@media (hover: hover) {
-  .board-dialog__logout:not(:disabled):hover { background: #ffdede; color: #991b23; }
-}
-.board-dialog--split form > footer:empty { display: none; }
-.board-dialog :is(.gift-action, .gift-editor__photo-picker) { padding: 12px 16px; }
-.board-dialog .ohmywishes-settings__actions .gift-action {
-  min-width: 0;
-  padding-inline: clamp(6px, 2.5vw, 16px);
-  overflow-wrap: anywhere;
-}
-.board-dialog__archive {
-  margin-inline-end: auto;
-  background: color-mix(in srgb, var(--surface), var(--cta) 12%);
-  color: color-mix(in srgb, var(--cta), black 35%);
-}
-@media (hover: hover) {
-  .board-dialog__archive:not(:disabled):hover {
-    background: color-mix(in srgb, var(--surface), var(--cta) 20%);
-    color: color-mix(in srgb, var(--cta), black 40%);
-  }
-}
+.board-dialog .board-dialog__profile-footer { margin-block-start: 16px; }
+.board-dialog .gift-editor__photo-picker { padding: 12px 16px; }
 .board-dialog--split form, .split-details { gap: clamp(20px, 2vw, 26px); }
-.board-dialog--split-details { width: min(calc(100% - 24px), 640px); }
 .split-share:not(:empty) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .split-share strong { color: var(--accent-text); font-size: var(--ui-primary-size); }
 .split-hint { color: #626262; font-size: var(--ui-tertiary-size); }
@@ -834,7 +668,6 @@
   color: var(--accent-text);
   font-size: var(--ui-tertiary-size);
 }
-.board-dialog--gift { --dialog-padding: clamp(16px, 3vw, 32px); width: min(calc(100% - 24px), 900px); }
 .gift-editor {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
@@ -872,16 +705,16 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
-  border-radius: 12px;
-  background: var(--accent-tint);
-  color: var(--accent-text);
+  min-height: 44px;
+  border-radius: 7px;
+  background: #fff4f2;
+  color: #a7372c;
   cursor: pointer;
 }
 .gift-editor__photo-picker:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 4px; }
 .gift-editor__photo-picker:has(input:disabled) { opacity: .55; cursor: default; }
 @media (hover: hover) {
-  .gift-editor__photo-picker:has(input:enabled):hover { background: color-mix(in srgb, var(--accent-tint), var(--accent) 10%); }
+  .gift-editor__photo-picker:has(input:enabled):hover { background: #ffe6e2; }
 }
 .gift-editor__companies {
   display: grid;
@@ -907,53 +740,6 @@
 @media (max-width: 360px) {
   .gift-editor__field-row { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 760px) {
-  .board-dialog {
-    padding: 0;
-    background: transparent;
-    overflow: hidden;
-  }
-  .board-dialog__body {
-    max-height: calc(100dvh - var(--dialog-viewport-gap) - var(--dialog-close-size) - var(--dialog-close-gap));
-    padding: var(--dialog-padding);
-    border-radius: inherit;
-    background: var(--surface);
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
-  .board-dialog__close { display: grid; }
-  .board-dialog__dismiss, .board-dialog footer:not(:has(> :not(.board-dialog__dismiss))) { display: none; }
-  :is(.board-dialog--transfer, .board-dialog--delete-gift) .board-dialog__dismiss { display: inline-block; }
-  :is(.board-dialog--create, .board-dialog--gift-details, .board-dialog--archive) {
-    --dialog-viewport-gap: 8px;
-    --gift-dialog-padding-block: 16px;
-    --gift-dialog-padding-inline: clamp(12px, 3vw, 20px);
-    width: calc(100% - var(--dialog-viewport-gap));
-    max-width: 100%;
-  }
-  :is(.board-dialog--create, .board-dialog--archive) {
-    --dialog-padding: var(--gift-dialog-padding-block) var(--gift-dialog-padding-inline);
-  }
-  .board-dialog--create :is(form, .gift-editor) { gap: 24px; }
-  .board-dialog--create .gift-editor { grid-template-columns: minmax(0, 1fr); }
-  .board-dialog--create .gift-editor__fields { gap: 20px; }
-  .board-dialog--create .gift-editor__field-row { gap: 16px; }
-  .board-dialog--create .gift-editor__preview {
-    aspect-ratio: auto;
-    height: clamp(144px, 40vw, 216px);
-  }
-  .board-dialog--create :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), textarea) {
-    min-width: 0;
-    min-height: 44px;
-    padding: 10px 12px;
-  }
-  .board-dialog--create .gift-editor__companies { padding: 12px 14px 16px; }
-  .board-dialog--create footer .gift-action { padding-inline: 8px; }
-}
-@media (max-width: 480px) {
-  .board-dialog--create .gift-editor__field-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-}
-
 @media (max-width: 1199px) {
   .gift-shelf { --card-width: min(23vw, 268px); --row-step: calc(var(--rope-height) + var(--handle) + var(--card-height) + 36px); }
   .gift-row { grid-template-columns: repeat(3, var(--card-width)); }
@@ -1059,15 +845,13 @@
 .code-login__copy-status:not(:empty) { margin-block: -12px 16px; }
 /* Account dialogs share the existing board controls and spacing. */
 .account-tools { display: grid; gap: 1rem; }
-.board-dialog--notices[open] { display: flex; flex-direction: column; overflow: hidden; padding: 0; background: var(--surface); }
+.board-dialog--account[open] { display: flex; flex-direction: column; overflow: hidden; padding: 0; background: var(--surface); }
 .account-tools__header { flex: none; position: relative; padding: var(--dialog-padding); padding-inline-end: calc(var(--dialog-close-size) + 16px); }
-.account-tools__header h2 { padding-inline-end: 0; }
-.account-tools__header .board-dialog__close { display: grid; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; margin: 0; }
-.board-dialog--notices .account-tools { min-height: 0; max-height: none; overflow-y: auto; padding: 0 var(--dialog-padding) var(--dialog-padding); }
+.board-dialog--account .account-tools { min-height: 0; max-height: none; overflow-y: auto; padding: 0 var(--dialog-padding) var(--dialog-padding); }
 .account-tools form, .account-tools label { display: grid; gap: .6rem; }
 .account-tools input, .account-tools select { width: 100%; min-width: 0; box-sizing: border-box; }
 .account-tools__list { list-style: none; padding: 0; display: grid; gap: 1rem; }
-.account-tools__list li { border-bottom: 1px solid currentColor; padding-bottom: 1rem; overflow-wrap: anywhere; }
+.account-tools__list li { border-radius: 10px; background: var(--dialog-surface); padding: 14px; display: grid; gap: 10px; overflow-wrap: anywhere; }
 .public-wishlist { max-width: 1200px; margin: 2rem auto; }
 .public-wishlist__gifts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.5rem; padding: 0; list-style: none; }
 .public-wishlist__gift { padding: 1.25rem; border: 1px solid currentColor; border-radius: 1rem; overflow-wrap: anywhere; }

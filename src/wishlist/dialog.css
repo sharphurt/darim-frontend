@@ -1,0 +1,130 @@
+/* Shared shell. Editors and participant lists can opt into a wider canvas. */
+.board-dialog {
+  --dialog-ink: #292a26;
+  --dialog-secondary: #666;
+  --dialog-surface: #f7f7f7;
+  --dialog-coral: #f45b4d;
+  --dialog-action: #d34336;
+  --dialog-radius: 16px;
+  --dialog-padding: 28px;
+  --dialog-close-size: 44px;
+  --dialog-viewport-gap: 32px;
+  width: min(calc(100% - var(--dialog-viewport-gap)), var(--dialog-width, 440px));
+  max-height: calc(100dvh - var(--dialog-viewport-gap));
+  border: 0;
+  border-radius: var(--dialog-radius);
+  padding: 0;
+  color: var(--dialog-ink);
+  background: #fff;
+  box-shadow: 0 18px 45px rgb(38 42 37 / 20%);
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 22px;
+  overscroll-behavior: contain;
+}
+.board-dialog::backdrop { background: #1116; }
+.board-dialog form, .board-dialog label { display: grid; gap: 8px; }
+.board-dialog form { gap: 14px; }
+.board-dialog h2, .board-dialog p { margin: 0; }
+.board-dialog .dialog-check { display: flex; align-items: center; }
+.board-dialog__body { padding: var(--dialog-padding); }
+.board-dialog h2 {
+  text-wrap: balance;
+  padding-inline-end: var(--dialog-close-size);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -.5px;
+}
+.board-dialog .gift-drafts-dialog__header h2, .board-dialog .account-tools__header h2 { padding-inline-end: 0; }
+.board-dialog--booking-details h2 { padding: 0; margin-block-end: 10px; }
+.board-dialog .gift-card__comment,
+.board-dialog__body > form > p:not(.dialog-summary, [role="alert"]) {
+  color: var(--dialog-secondary);
+  font-size: 15px;
+  line-height: 22px;
+}
+.board-dialog--booking-details .gift-card__comment { margin-block-end: 16px; }
+.dialog-summary, .dialog-warning {
+  padding: 12px 14px;
+  background: var(--dialog-surface);
+  border-radius: 10px;
+}
+.dialog-summary { font-weight: 500; font-size: 16px; }
+.dialog-warning { display: grid; gap: 12px; }
+.board-dialog__close {
+  position: absolute;
+  inset: calc(var(--dialog-padding) - 8px) calc(var(--dialog-padding) - 12px) auto auto;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--dialog-close-size);
+  height: var(--dialog-close-size);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--dialog-secondary);
+  cursor: pointer;
+}
+.board-dialog__close svg { width: 20px; height: 20px; }
+.board-dialog__close:enabled:hover { background: var(--dialog-surface); }
+.board-dialog :is(button, a, input, select, textarea):focus-visible { outline: 2px solid #a7372c; outline-offset: 2px; }
+
+.board-dialog :is(form, label) { grid-template-columns: minmax(0, 1fr); }
+.board-dialog :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), textarea, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #d5d5d5;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: white;
+  color: var(--dialog-ink);
+  font-size: 16px;
+  line-height: 22px;
+}
+.board-dialog .gift-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -.2px;
+  color: var(--dialog-secondary);
+  background: var(--dialog-surface);
+  white-space: normal;
+}
+.board-dialog .gift-action:enabled:hover { background: #eee; color: var(--dialog-ink); }
+.board-dialog .gift-action--primary {
+  min-height: 44px;
+  padding: 10px 16px;
+  background: var(--dialog-action);
+  color: white;
+  font-size: 16px;
+  line-height: 22px;
+}
+.board-dialog .gift-action--primary:enabled:hover { background: #c53a2f; color: white; }
+.board-dialog .board-dialog__logout { background: #ffebeb; color: #b4232b; }
+.board-dialog .board-dialog__logout:enabled:hover { background: #ffdede; color: #991b23; }
+.dialog-actions, .dialog-actions > .gift-card__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.dialog-actions:empty { display: none; }
+.board-dialog__body > form > .dialog-actions { margin-block-start: 4px; }
+.dialog-actions > .gift-action--primary, .dialog-actions > .gift-card__actions > .gift-action--primary { order: -1; }
+.board-dialog--gift { --dialog-width: 900px; }
+.board-dialog--split-details { --dialog-width: 640px; }
+@media (max-width: 480px) {
+  .board-dialog { --dialog-padding: 20px; --dialog-viewport-gap: 24px; }
+  .board-dialog h2 { font-size: 21px; line-height: 26px; }
+  .board-dialog .gift-card__comment { font-size: 14px; line-height: 20px; }
+}

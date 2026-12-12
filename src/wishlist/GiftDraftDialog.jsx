@@ -1,3 +1,4 @@
+import { DialogShell } from './DialogShell.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { DialogClose } from './DialogClose.jsx'
 import { GiftEditorFields } from './GiftEditorFields.jsx'
@@ -39,7 +40,6 @@ function editorSession(draft) {
 }
 
 export function GiftDraftDialog({ api, companies, company, onClose, onPublished }) {
-  const dialog = useRef(null)
   const form = useRef(null)
   const listToggle = useRef(null)
   const returnToForm = useRef(null)
@@ -57,6 +57,7 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
   const [status, setStatus] = useState('')
   const [failure, setFailure] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
+  const [warning, setWarning] = useState(null)
   const pending = pendingAction !== null
   const [showList, setShowList] = useState(false)
   const [narrow, setNarrow] = useState(() => matchMedia(narrowLayout).matches)
@@ -79,13 +80,10 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
   }
 
   useEffect(() => {
-    const element = dialog.current
-    element.showModal()
     const media = matchMedia(narrowLayout)
     const onResize = event => setNarrow(event.matches)
     media.addEventListener('change', onResize)
     return () => {
-      element.close()
       media.removeEventListener('change', onResize)
       clearTimeout(timer.current)
       loadRequest.current?.abort()
@@ -208,13 +206,23 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
     }
   }
 
+  function askBeforeDiscard(message, label) {
+    return new Promise(resolve => setWarning({ message, label, resolve }))
+  }
+
+  function answer(confirmed) {
+    warning.resolve(confirmed)
+    setWarning(null)
+    requestAnimationFrame(() => form.current?.querySelector('[name="title"]')?.focus())
+  }
+
   async function continueWith(action) {
     if (await savePending()) {
       await action()
       return
     }
     showEditor()
-    if (window.confirm('Выйти без последних изменений?')) await action()
+    if (await askBeforeDiscard('Не удалось сохранить последние изменения. Если продолжить, они пропадут.', 'Продолжить без сохранения')) await action()
   }
 
   function selectDraft(id) {
@@ -227,6 +235,7 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
   }
 
   function back() {
+    if (warning) return answer(false)
     if (narrow && showList) showEditor()
     else closeEditor()
   }
@@ -277,7 +286,7 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
 
   function reloadDraft() {
     void withLock(async () => {
-      if (!window.confirm('Заменить введённые изменения сохранённой версией?')) return
+      if (!await askBeforeDiscard('Текущие правки заменятся сохранённой версией.', 'Загрузить версию')) return
       const id = session.current?.id
       if (!id) return
       openEditor(await api.draft(id))
@@ -286,9 +295,20 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
   }
 
   return (
-    <dialog ref={dialog} className="board-dialog gift-drafts-dialog" aria-labelledby="gift-drafts-title"
-      onCancel={event => { event.preventDefault(); back() }}>
-      <div className="gift-drafts-dialog__layout" data-show-list={narrow && showList}>
+    <DialogShell className={warning ? '' : 'gift-drafts-dialog'} onClose={back}
+      labelledBy={warning ? 'discard-title' : 'gift-drafts-title'}>
+      {warning && <div className="board-dialog__body">
+        <div className="draft-warning">
+          <h2 id="discard-title">Отменить правки?</h2>
+          <p>{warning.message}</p>
+          <div className="dialog-actions">
+            <button type="button" autoFocus className="gift-action gift-action--primary" onClick={() => answer(false)}>Вернуться к форме</button>
+            <button type="button" className="gift-action" onClick={() => answer(true)}>{warning.label}</button>
+          </div>
+        </div>
+        <DialogClose onClose={() => answer(false)} />
+      </div>}
+      <div hidden={Boolean(warning)} className="gift-drafts-dialog__layout" data-show-list={narrow && showList}>
         <section className="gift-drafts-dialog__editor">
           <header className="gift-drafts-dialog__header">
             {narrow && showList && <button ref={returnToForm} type="button" className="gift-action" onClick={showEditor}>‹ К форме</button>}
@@ -347,6 +367,6 @@ export function GiftDraftDialog({ api, companies, company, onClose, onPublished 
           {deleteError && <p className="gift-drafts-list__message" role="alert">Не удалось удалить черновик. {deleteError}</p>}
         </aside>
       </div>
-    </dialog>
+    </DialogShell>
   )
 }
