@@ -6,6 +6,25 @@ function safeName(name) {
 
 /** Save the viewport, or a viewport-clipped region around an element, with a little context. */
 export async function shot(page, testInfo, name, locator) {
+  // Font loading can change line wrapping, while short entrance transitions can
+  // temporarily move or fade a dialog. Paused midpoint captures are excluded.
+  await page.evaluate(async () => {
+    await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 400))])
+  })
+  const scope = locator?.first() ?? page.locator('body')
+  if (await scope.count()) {
+    await scope.evaluate(async element => {
+      const running = element.getAnimations({ subtree: true }).filter(animation => {
+        const duration = animation.effect?.getComputedTiming().endTime
+        return (animation instanceof CSSTransition || animation instanceof CSSAnimation) &&
+          animation.playState === 'running' && Number.isFinite(duration) && duration > 0 && duration <= 400
+      })
+      await Promise.race([
+        Promise.allSettled(running.map(animation => animation.finished)),
+        new Promise(resolve => setTimeout(resolve, 400)),
+      ])
+    })
+  }
   const filename = `${safeName(name)}.png`
   const path = testInfo.outputPath(filename)
   let clip

@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "test": "node --test",
     "preview": "vite preview",
-    "visual": "playwright test --config=playwright.visual.config.js"
+    "visual": "playwright test --config=playwright.visual.config.js",
+    "visual:sheets": "node visual/sheets.js"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.1",
