@@ -7,7 +7,19 @@ export function VariantPicker({ gift, selected, onSelect, pending }) {
   useEffect(() => {
     if (previous.current === selected.id) return
     previous.current = selected.id
-    current.current?.scrollIntoView({ block: 'nearest' })
+    const row = current.current
+    if (!row) return
+
+    // Both the old and new rows can move the selection. Wait for the final layout.
+    const transitions = row.parentElement.getAnimations({ subtree: true })
+      .filter(animation => animation.transitionProperty === 'grid-template-rows')
+    let cancelled = false
+    Promise.allSettled(transitions.map(animation => animation.finished)).then(() => {
+      if (cancelled || !row.isConnected) return
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      row.scrollIntoView({ block: 'nearest', behavior: reduced ? 'instant' : 'smooth' })
+    })
+    return () => { cancelled = true }
   }, [selected.id])
 
   return <fieldset className="variant-picker" disabled={pending}>
@@ -25,10 +37,12 @@ export function VariantPicker({ gift, selected, onSelect, pending }) {
             <span>{formatPrice(item.price) || 'Цена не указана'}</span>
           </span>
         </label>
-        {active && (item.description || link) && <div className="variant-option__details">
-          {item.description && <p>{item.description}</p>}
-          {link && <a href={link} target="_blank" rel="noopener noreferrer"
-            aria-label={`Где купить: ${item.title}, новая вкладка`}>Где купить ↗</a>}
+        {(item.description || link) && <div className="variant-option__reveal" inert={!active} aria-hidden={!active}>
+          <div className="variant-option__details">
+            {item.description && <p>{item.description}</p>}
+            {link && <a href={link} target="_blank" rel="noopener noreferrer"
+              aria-label={`Где купить: ${item.title}, новая вкладка`}>Где купить ↗</a>}
+          </div>
         </div>}
       </div>
     })}
